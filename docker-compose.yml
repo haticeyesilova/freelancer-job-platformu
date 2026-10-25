@@ -1,0 +1,43 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: freelancer-job-platformu:latest
+    restart: unless-stopped
+    ports:
+      - '3008:3008'
+    environment:
+      NODE_ENV: production
+      PORT: 3008
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: ${DATABASE_URL:-postgresql://freelancer:freelancer@db:5432/freelancer}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://freelancer.haticeyesilova.dev}
+      DEMO_CLIENT_ID: ${DEMO_CLIENT_ID:-1}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:3008/']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  db:
+    image: 'postgres:16-alpine'
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-freelancer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-freelancer}
+      POSTGRES_DB: ${POSTGRES_DB:-freelancer}
+    volumes:
+      - freelancer-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER:-freelancer} -d $${POSTGRES_DB:-freelancer}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  freelancer-pgdata:
