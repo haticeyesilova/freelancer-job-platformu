@@ -1,17 +1,22 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Spin, message } from 'antd';
+import { Spin, message, Alert } from 'antd';
 import Link from 'next/link';
 import ProposalWizard from '@/components/ProposalWizard';
 import { StatusPill } from '@/components/JobTable';
+import { useAuth } from '@/components/AuthProvider';
+import FavoriteButton from '@/components/FavoriteButton';
 
 export default function JobDetail() {
   const params = useParams<{ id: string }>();
   const id = params.id;
   const [job, setJob] = useState<any>(null);
   const [wizard, setWizard] = useState(false);
-  const mySkills = ['react', 'nextjs'];
+  const [myProposal, setMyProposal] = useState<any>(null);
+  const { user, requireLogin } = useAuth();
+
+  const mySkills: string[] = user?.skills ?? [];
 
   const load = async () => {
     const res = await fetch(`/api/jobs/${id}`);
@@ -21,15 +26,37 @@ export default function JobDetail() {
   };
   useEffect(() => { load(); }, [id]);
 
+  // Giriş yapan kullanıcının bu işe verdiği teklif var mı?
+  useEffect(() => {
+    if (!user) { setMyProposal(null); return; }
+    (async () => {
+      const res = await fetch('/api/proposals/mine');
+      if (!res.ok) return;
+      const json = await res.json();
+      const found = (json.data ?? []).find((p: any) => Number(p.job_id) === Number(id));
+      setMyProposal(found ?? null);
+    })();
+  }, [user, id, wizard]);
+
   if (!job) return <div className="grid place-items-center py-20"><Spin size="large" /></div>;
   const match = job.skills?.length ? Math.round((job.skills.filter((s: string) => mySkills.includes(s)).length / job.skills.length) * 100) : 0;
+  const isOwner = user && job.client_id === user.id;
+  const canPropose = job.status === 'open' && !!user && !isOwner && !myProposal;
+
+  const openWizard = () => {
+    if (!requireLogin('Teklif vermek için giriş yapmalısın.')) return;
+    if (isOwner) return message.info('Bu ilan size ait, kendi ilanınıza teklif veremezsiniz.');
+    if (myProposal) return message.info('Bu iş için zaten teklif verdiniz.');
+    if (job.status !== 'open') return message.info('Bu ilan tekliflere kapalı.');
+    setWizard(true);
+  };
 
   return (
     <div className="space-y-5">
-      <Link href="/jobs" className="text-sm font-semibold text-slate-500 hover:text-indigo-600">← Tüm işler</Link>
+      <Link href="/jobs" className="text-sm font-semibold text-slate-500 hover:text-[#1DBF73]">← Tüm işler</Link>
 
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        <div className="bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-8 text-white sm:px-8">
+        <div className="bg-gradient-to-r from-[#0e3b22] to-[#1DBF73] px-6 py-8 text-white sm:px-8">
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill status={job.status} />
             <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold ring-1 ring-white/25">✨ %{match} eşleşme</span>
@@ -53,6 +80,24 @@ export default function JobDetail() {
 
         <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_300px]">
           <div>
+            {!user && (
+              <Alert
+                className="mb-4"
+                type="info"
+                showIcon
+                message="Teklif vermek için giriş yap"
+                description="Giriş yapan hesaplar ilanları favorileyebilir ve teklif verebilir."
+              />
+            )}
+            {myProposal && (
+              <Alert
+                className="mb-4"
+                type="success"
+                showIcon
+                message={`Bu iş için teklif verdiniz (${myProposal.price} ₺)`}
+                description="Teklifiniz “Tekliflerim” sayfasında bekliyor."
+              />
+            )}
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Açıklama</h3>
             <p className="mt-2 leading-relaxed text-slate-700">{job.description}</p>
             <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Aranan yetenekler</h3>
@@ -75,12 +120,19 @@ export default function JobDetail() {
           <aside className="h-fit rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200 lg:sticky lg:top-24">
             <p className="text-3xl font-black text-slate-900">{job.budget} <span className="text-base font-bold text-slate-400">₺</span></p>
             <p className="text-xs text-slate-500">Proje bütçesi</p>
-            <button onClick={() => setWizard(true)} className="mt-4 w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500">
-              🚀 Teklif Ver
+            <button
+              onClick={openWizard}
+              disabled={!!myProposal || job.status !== 'open'}
+              className="mt-4 w-full rounded-xl bg-[#1DBF73] py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-[#19a463] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+            >
+              {myProposal ? '✓ Teklif verildi' : job.status !== 'open' ? 'Teklife kapalı' : '🚀 Teklif Ver'}
             </button>
-            <Link href={`/jobs/${id}/proposals`} className="mt-2 block rounded-xl border border-slate-200 bg-white py-3 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-100">
-              Gelen teklifler (işveren)
-            </Link>
+            <div className="mt-2 flex gap-2">
+              <FavoriteButton jobId={Number(id)} withLabel className="flex-1" />
+              <Link href={`/jobs/${id}/proposals`} className="flex-1 rounded-xl border border-slate-200 bg-white py-2 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-100">
+                Gelen teklifler
+              </Link>
+            </div>
           </aside>
         </div>
       </div>

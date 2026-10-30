@@ -1,0 +1,10 @@
+import { Pool } from 'pg';
+import fs from 'fs';
+const env = fs.readFileSync('C:/Users/hatic/Desktop/Askitommmm/Askitommmm/project8/.env', 'utf8');
+const url = env.split('\n').find(l => l.startsWith('DATABASE_URL=')).slice(13).trim();
+const p = new Pool({ connectionString: url });
+const c = await p.query(`select conname, pg_get_constraintdef(oid) as def from pg_constraint where conrelid='proposals'::regclass`);
+console.log(c.rows);
+const t = await p.query(`select table_name from information_schema.tables where table_schema='public'`);
+console.log(t.rows.map(r => r.table_name));
+await p.end();

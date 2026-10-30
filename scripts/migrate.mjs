@@ -1,4 +1,14 @@
 import { Pool } from 'pg';
+import fs from 'node:fs';
+
+// .env dosyasından DATABASE_URL yükle (yoksa process.env)
+if (!process.env.DATABASE_URL) {
+  try {
+    const env = fs.readFileSync(new URL('../.env', import.meta.url), 'utf8');
+    const line = env.split('\n').find((l) => l.startsWith('DATABASE_URL='));
+    if (line) process.env.DATABASE_URL = line.slice('DATABASE_URL='.length).trim();
+  } catch { /* .env yok */ }
+}
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -31,6 +41,19 @@ const MIGRATIONS = [
   // Upsert için benzersiz başlık (önce tekilleştir)
   `DELETE FROM jobs a USING jobs b WHERE a.id > b.id AND a.title = b.title`,
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_jobs_title_unique ON jobs(title)`,
+  // Favoriler (giriş yapan kullanıcı -> iş)
+  `CREATE TABLE IF NOT EXISTS favorites (
+     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     job_id     INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     PRIMARY KEY (user_id, job_id)
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites(user_id, created_at DESC)`,
+  // Ön yazı minimum uzunluk 50 -> 20
+  `ALTER TABLE proposals DROP CONSTRAINT IF EXISTS proposals_cover_letter_check`,
+  `ALTER TABLE proposals ADD CONSTRAINT proposals_cover_letter_check CHECK (char_length(cover_letter) >= 20)`,
+  // E-posta + şifre ile giriş
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT NOT NULL DEFAULT ''`,
 ];
 
 for (const sql of MIGRATIONS) {

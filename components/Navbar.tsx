@@ -1,113 +1,118 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Select } from 'antd';
-import { Briefcase, Send, LayoutDashboard, PlusCircle, Menu, X } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Dropdown } from 'antd';
+import { ChevronDown, Globe, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
+import { useAuth } from './AuthProvider';
 
-const LINKS = [
-  { href: '/jobs', label: 'İşler', Icon: Briefcase },
-  { href: '/proposals/mine', label: 'Tekliflerim', Icon: Send },
-  { href: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
+const EXPLORE = [
+  { label: 'Programming & Tech', q: 'react' },
+  { label: 'Graphics & Design', q: 'figma' },
+  { label: 'Digital Marketing', q: 'seo' },
+  { label: 'Writing & Translation', q: 'content' },
+  { label: 'Video & Animation', q: 'video' },
+  { label: 'AI Services', q: 'python' },
+  { label: 'Music & Audio', q: 'audio' },
+  { label: 'Business', q: 'business' },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [userId, setUserId] = useState('2');
+  const { user, logout, setAuthOpen } = useAuth();
 
-  useEffect(() => {
-    setUserId(localStorage.getItem('demo-user-id') ?? '2');
-  }, []);
-
-  const isActive = (href: string) => pathname === href || pathname?.startsWith(href + '/');
+  const accountMenu = user && (
+    <Dropdown
+      menu={{
+        items: [
+          { key: 'name', label: <span className="font-bold">{user.name}</span>, disabled: true },
+          { key: 'role', label: user.role === 'client' ? 'İşveren hesabı' : 'Freelancer hesabı', disabled: true },
+          { type: 'divider' },
+          { key: 'dash', label: 'Panelim', onClick: () => router.push('/dashboard') },
+          { key: 'fav', label: 'Favorilerim', onClick: () => router.push('/favorites') },
+          { type: 'divider' },
+          { key: 'logout', icon: <LogOut size={14} />, label: 'Çıkış yap', onClick: () => logout() },
+        ],
+      }}
+    >
+      <button className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-black">
+        <UserIcon size={15} /> {user.name.split(' ')[0]}
+      </button>
+    </Dropdown>
+  );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-lg font-black text-white shadow-lg shadow-indigo-600/25">F</span>
-          <span className="text-lg font-extrabold tracking-tight text-slate-900">
-            Freelance<span className="text-indigo-600">Hub</span>
+    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
+      <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center">
+          <span className="text-[28px] font-black tracking-tighter text-[#222325]">
+            freelance<span className="text-[#1DBF73]">hub</span><span className="text-[#1DBF73]">.</span>
           </span>
         </Link>
 
-        {/* Masaüstü: ikonlu buton navigasyon */}
-        <nav className="hidden items-center gap-1.5 md:flex">
-          {LINKS.map(({ href, label, Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`group inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 ${
-                isActive(href)
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25 ring-indigo-600 hover:bg-indigo-500 hover:shadow-lg hover:shadow-indigo-500/40 hover:ring-indigo-500'
-                  : 'bg-white text-slate-600 ring-slate-200 hover:bg-indigo-50 hover:text-indigo-700 hover:shadow-md hover:shadow-indigo-200/60 hover:ring-indigo-300'
-              }`}
-            >
-              <Icon size={16} strokeWidth={2.25} className="transition-transform duration-200 group-hover:scale-125 group-hover:-rotate-6" />
-              {label}
-            </Link>
-          ))}
-          <Link
-            href="/post-job"
-            className={`group inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 ${
-              isActive('/post-job')
-                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/25 ring-transparent hover:shadow-lg hover:shadow-violet-500/40 hover:brightness-110'
-                : 'bg-slate-900 text-white shadow ring-slate-900 hover:bg-gradient-to-r hover:from-indigo-600 hover:to-violet-600 hover:shadow-lg hover:shadow-indigo-500/40 hover:ring-transparent'
-            }`}
-          >
-            <PlusCircle size={16} strokeWidth={2.25} className="transition-transform duration-200 group-hover:scale-125 group-hover:rotate-90" />
-            İlan Ver
+        <nav className="hidden items-center gap-6 text-[15px] font-semibold text-[#404145] lg:flex">
+          <Link href="/dashboard" className="transition hover:text-[#1DBF73]">
+            FreelanceHub Pro
           </Link>
+          <Dropdown
+            menu={{
+              items: EXPLORE.map((e) => ({
+                key: e.q,
+                label: e.label,
+                onClick: () => router.push(`/jobs?search=${encodeURIComponent(e.q)}`),
+              })),
+            }}
+          >
+            <button className="inline-flex items-center gap-1 transition hover:text-[#1DBF73]">
+              Explore <ChevronDown size={15} />
+            </button>
+          </Dropdown>
+          <span className="inline-flex cursor-pointer items-center gap-1.5 text-[#62646a] transition hover:text-[#1DBF73]">
+            <Globe size={16} /> English
+          </span>
+          <Link href="/post-job" className="transition hover:text-[#1DBF73]">
+            Become a Seller
+          </Link>
+          {user ? (
+            <>
+              <Link href="/jobs" className={pathname?.startsWith('/jobs') ? 'text-[#1DBF73]' : 'transition hover:text-[#1DBF73]'}>
+                İşler
+              </Link>
+              {accountMenu}
+            </>
+          ) : (
+            <>
+              <button onClick={() => setAuthOpen(true)} className="transition hover:text-[#1DBF73]">
+                Sign in
+              </button>
+              <button
+                onClick={() => setAuthOpen(true)}
+                className="rounded-md border border-[#1DBF73] px-5 py-2 font-bold text-[#1DBF73] transition hover:bg-[#1DBF73] hover:text-white"
+              >
+                Join
+              </button>
+            </>
+          )}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <Select
-            value={userId}
-            onChange={(v) => { setUserId(v); localStorage.setItem('demo-user-id', v); }}
-            options={[
-              { value: '1', label: '🏢 İşveren (1)' },
-              { value: '2', label: '🧑‍💻 Elif (2)' },
-              { value: '3', label: '🧑‍💻 Mert (3)' },
-            ]}
-            className="w-40"
-          />
-        </div>
-
-        <button onClick={() => setOpen(!open)} className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 hover:shadow-md active:translate-y-0 active:scale-95 md:hidden" aria-label="Menü">
-          {open ? <X size={20} /> : <Menu size={20} />}
+        <button onClick={() => setOpen(!open)} className="grid h-10 w-10 place-items-center rounded-lg text-slate-700 lg:hidden" aria-label="Menü">
+          {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
-      {/* Mobil menü: ikonlu butonlar */}
       {open && (
-        <div className="border-t border-slate-100 bg-white px-4 py-3 md:hidden">
-          <div className="grid gap-1.5">
-            {[...LINKS, { href: '/post-job', label: 'İlan Ver', Icon: PlusCircle }].map(({ href, label, Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setOpen(false)}
-                className={`group inline-flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold ring-1 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 ${
-                  isActive(href)
-                    ? 'bg-indigo-600 text-white ring-indigo-600 hover:bg-indigo-500 hover:shadow-lg hover:shadow-indigo-500/40'
-                    : 'bg-white text-slate-700 ring-slate-200 hover:bg-indigo-50 hover:text-indigo-700 hover:ring-indigo-300 hover:shadow-md'
-                }`}
-              >
-                <Icon size={17} strokeWidth={2.25} className="transition-transform duration-200 group-hover:scale-125" />
-                {label}
-              </Link>
-            ))}
-            <Select
-              value={userId}
-              onChange={(v) => { setUserId(v); localStorage.setItem('demo-user-id', v); }}
-              options={[
-                { value: '1', label: '🏢 İşveren (1)' },
-                { value: '2', label: '🧑‍💻 Elif (2)' },
-                { value: '3', label: '🧑‍💻 Mert (3)' },
-              ]}
-              className="mt-1 w-full"
-            />
+        <div className="border-t border-slate-100 bg-white px-4 py-3 lg:hidden">
+          <div className="grid gap-1 text-[15px] font-semibold text-[#404145]">
+            <Link href="/jobs" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-slate-50">İşler</Link>
+            <Link href="/dashboard" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-slate-50">Panelim</Link>
+            <Link href="/post-job" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-slate-50">Become a Seller</Link>
+            {user ? (
+              <button onClick={() => { logout(); setOpen(false); }} className="rounded-lg px-3 py-2.5 text-left text-red-600">Çıkış yap ({user.name})</button>
+            ) : (
+              <button onClick={() => { setAuthOpen(true); setOpen(false); }} className="mt-1 rounded-md border border-[#1DBF73] px-4 py-2.5 font-bold text-[#1DBF73]">Sign in / Join</button>
+            )}
           </div>
         </div>
       )}

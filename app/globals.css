@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --brand: #4f46e5;
+  --fiverr-green: #1dbf73;
+  --fiverr-green-dark: #19a463;
+  --fiverr-dark: #0e3b22;
+  --fiverr-ink: #222325;
+  --fiverr-gray: #62646a;
 }
 
 html {
@@ -10,25 +14,26 @@ html {
 
 body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
-  background:
-    radial-gradient(60rem 30rem at 85% -10%, rgba(129, 140, 248, 0.22), transparent 60%),
-    radial-gradient(50rem 28rem at -10% 20%, rgba(45, 212, 191, 0.16), transparent 60%),
-    radial-gradient(55rem 30rem at 50% 110%, rgba(192, 132, 252, 0.18), transparent 60%),
-    linear-gradient(180deg, #eef2ff 0%, #f8fafc 38%, #fdf4ff 100%);
-  background-attachment: fixed;
-  color: #0f172a;
+  background: #ffffff;
+  color: var(--fiverr-ink);
 }
 
-/* İnce grid deseni (layout'taki katmanla birlikte) */
+.hero-serif {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  color: #7ee2a8;
+}
+
+/* İnce grid deseni (jobs sayfası kullanmıyor artık, geriye uyumluluk) */
 .bg-grid-slate {
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
   background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 55%, transparent 100%);
 }
 
-/* Ant Design table modernleştirme */
+/* Ant Design tema uyumu */
 .ant-table-wrapper .ant-table {
   border-radius: 16px;
   overflow: hidden;
@@ -41,6 +46,14 @@ body {
 }
 .ant-card {
   border-radius: 16px !important;
+}
+.ant-btn-primary {
+  background: var(--fiverr-green) !important;
+  border-color: var(--fiverr-green) !important;
+}
+.ant-btn-primary:hover {
+  background: var(--fiverr-green-dark) !important;
+  border-color: var(--fiverr-green-dark) !important;
 }
 img, table { max-width: 100%; }
 html, body { overflow-x: hidden; }

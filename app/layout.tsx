@@ -2,38 +2,60 @@ import React from 'react';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { ConfigProvider } from 'antd';
 import trTR from 'antd/locale/tr_TR';
+import Link from 'next/link';
 import Navbar from '@/components/Navbar';
+import { AuthProvider } from '@/components/AuthProvider';
 import './globals.css';
 
-export const metadata = { title: 'FreelanceHub — Mini Job Platformu', description: 'İş yayınlayın, teklif verin, atama yapın.' };
+export const metadata: Metadata = { title: 'FreelanceHub — Freelance hizmetleri', description: 'Aradığın freelance hizmeti hemen bul. İlan yayınla, teklif ver.' };
+import type { Metadata } from 'next';
+
+const FOOT = [
+  { h: 'Kategoriler', items: ['Programlama & Teknoloji', 'Grafik & Tasarım', 'Dijital Pazarlama', 'Yazı & Çeviri', 'Video & Animasyon'] },
+  { h: 'Hakkında', items: ['Kariyer', 'Basın', 'Topluluk', 'Güven & Güvenlik'] },
+  { h: 'Destek', items: ['Yardım Merkezi', 'İletişim', 'Gizlilik', 'Şartlar'] },
+];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr">
-      <body className="min-h-screen text-slate-900 antialiased">
+      <body className="min-h-screen bg-white text-[#222325] antialiased">
         <AntdRegistry>
           <ConfigProvider
             locale={trTR}
             theme={{
-              token: { colorPrimary: '#4f46e5', borderRadius: 12, fontFamily: 'inherit' },
+              token: { colorPrimary: '#1DBF73', borderRadius: 10, fontFamily: 'inherit' },
               components: { Card: { boxShadow: '0 1px 2px rgba(15,23,42,.05)' } },
             }}
           >
-            <Navbar />
-            {/* Dekoratif arka plan katmanları */}
-            <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-              <div className="bg-grid-slate absolute inset-0" />
-              <div className="absolute -top-32 right-[-6rem] h-96 w-96 rounded-full bg-indigo-400/25 blur-3xl" />
-              <div className="absolute left-[-7rem] top-1/3 h-96 w-96 rounded-full bg-teal-300/25 blur-3xl" />
-              <div className="absolute bottom-[-8rem] right-1/4 h-96 w-96 rounded-full bg-fuchsia-400/20 blur-3xl" />
-            </div>
-            <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">{children}</main>
-            <footer className="border-t border-white/40 bg-white/60 backdrop-blur-xl">
-              <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                <p><strong className="text-slate-800">FreelanceHub</strong> · Proje 08 — Next.js + Postgres + Ant Design</p>
-                <p>open → assigned → closed · escrow simülasyonu · % eşleşme</p>
-              </div>
-            </footer>
+            <AuthProvider>
+              <Navbar />
+              <main className="mx-auto w-full max-w-[1400px] px-4 pb-16 sm:px-6">{children}</main>
+              <footer className="border-t border-slate-200 bg-white">
+                <div className="mx-auto grid max-w-[1400px] gap-8 px-4 py-10 sm:grid-cols-4 sm:px-6">
+                  <div>
+                    <p className="text-2xl font-black tracking-tighter">freelance<span className="text-[#1DBF73]">hub</span><span className="text-[#1DBF73]">.</span></p>
+                    <p className="mt-2 text-sm text-[#62646a]">Mini freelance platformu — Next.js + Postgres.</p>
+                  </div>
+                  {FOOT.map((c) => (
+                    <div key={c.h}>
+                      <p className="font-bold">{c.h}</p>
+                      <ul className="mt-2 space-y-1.5 text-sm text-[#62646a]">
+                        {c.items.map((i) => (
+                          <li key={i}><Link href="/jobs" className="hover:text-[#1DBF73] hover:underline">{i}</Link></li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div className="border-t border-slate-100">
+                  <div className="mx-auto flex max-w-[1400px] flex-col gap-1 px-4 py-4 text-sm text-[#62646a] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                    <p>© 2026 FreelanceHub</p>
+                    <p>open → assigned → closed · escrow simülasyonu</p>
+                  </div>
+                </div>
+              </footer>
+            </AuthProvider>
           </ConfigProvider>
         </AntdRegistry>
       </body>

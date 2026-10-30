@@ -1,99 +1,132 @@
+'use client';
+import { useState } from 'react';
 import Link from 'next/link';
-import { db } from '@/lib/db';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { Search, Code2, PenTool, Megaphone, Languages, Clapperboard, Bot, Music, Briefcase, MessagesSquare, Star } from 'lucide-react';
 
-const GRADS = [
-  'from-indigo-500 to-violet-500',
-  'from-emerald-500 to-teal-500',
-  'from-amber-500 to-orange-500',
-  'from-rose-500 to-pink-500',
-  'from-sky-500 to-blue-500',
-  'from-fuchsia-500 to-purple-500',
+const CATS = [
+  { label: 'Programming & Tech', icon: Code2, q: 'react' },
+  { label: 'Graphics & Design', icon: PenTool, q: 'figma' },
+  { label: 'Digital Marketing', icon: Megaphone, q: 'seo' },
+  { label: 'Writing & Translation', icon: Languages, q: 'content' },
+  { label: 'Video & Animation', icon: Clapperboard, q: 'video' },
+  { label: 'AI Services', icon: Bot, q: 'python' },
+  { label: 'Music & Audio', icon: Music, q: 'audio' },
+  { label: 'Business', icon: Briefcase, q: 'business' },
+  { label: 'Consulting', icon: MessagesSquare, q: 'consulting' },
 ];
 
-export const dynamic = 'force-dynamic';
+const PEOPLE: Record<string, { bg: string; name: string; role: string; pos: string }> = {
+  jenny: { bg: 'linear-gradient(135deg,#a8b04b,#5c6b2f)', name: 'Jenny', role: 'Voiceover & Singer', pos: 'left-[4%] top-[12%] w-[130px]' },
+  jordan: { bg: 'linear-gradient(135deg,#e8a0bf,#b0527a)', name: 'Jordan', role: 'Production Assistant', pos: 'right-[2%] top-[30%] w-[150px]' },
+  colin: { bg: 'linear-gradient(135deg,#7a4a52,#3d2429)', name: 'Colin', role: 'Creative Director', pos: 'left-[1%] bottom-[8%] w-[120px]' },
+  vera: { bg: 'linear-gradient(135deg,#4a6741,#1e3325)', name: 'Veronika', role: 'Translator', pos: 'right-[16%] top-[6%] w-[90px] hidden md:block' },
+  scarlett: { bg: 'linear-gradient(135deg,#3f7d5d,#1d3a2b)', name: 'Scarlett', role: 'Vocalist', pos: 'right-[8%] bottom-[4%] w-[120px] hidden md:block' },
+};
 
-async function getFeatured() {
-  try {
-    const res = await db.query(
-      `SELECT j.id, j.title, j.description, j.budget, j.skills, u.name AS client_name,
-              COUNT(p.id)::int AS proposal_count
-       FROM jobs j
-       JOIN users u ON u.id = j.client_id
-       LEFT JOIN proposals p ON p.job_id = j.id
-       WHERE j.status = 'open'
-       GROUP BY j.id, u.name
-       ORDER BY j.created_at DESC
-       LIMIT 6`
-    );
-    return res.rows;
-  } catch {
-    return [];
-  }
-}
+const TRUSTED = ['Meta', 'Google', 'NETFLIX', 'P&G', 'PayPal', 'Payoneer'];
 
-export default async function Home() {
-  const featured = await getFeatured();
+type Gig = { id: number; title: string; budget: string; skills: string[]; client_name: string; proposal_count: number };
+
+export default function Home() {
+  const router = useRouter();
+  const [q, setQ] = useState('');
+  const [gigs, setGigs] = useState<Gig[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch('/api/jobs?status=open&limit=8');
+        const json = await res.json();
+        setGigs(json.data ?? []);
+      } catch { /* yoksay */ }
+    })();
+  }, []);
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-10 pt-4">
       {/* HERO */}
-      <section className="relative overflow-hidden rounded-3xl bg-slate-900 px-6 py-12 text-white sm:px-12 sm:py-16">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-indigo-600/40 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-violet-600/30 blur-3xl" />
-        <div className="relative max-w-2xl">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-200 ring-1 ring-white/15">
-            ● 50 aktif ilan · freelancerlar çevrimiçi
-          </span>
-          <h1 className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-5xl">
-            İşini yayınla,<br />en iyi <span className="bg-gradient-to-r from-indigo-300 to-violet-300 bg-clip-text text-transparent">teklifi</span> kap.
-          </h1>
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            Mini freelancer platformu: ilan yayınlama, filtreli arama, 3 adımlı teklif sihirbazı ve transaction&apos;lı atama akışı.
-          </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link href="/jobs" className="rounded-full bg-indigo-600 px-6 py-3 text-center text-sm font-bold shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-500">
-              İşleri Keşfet →
-            </Link>
-            <Link href="/post-job" className="rounded-full bg-white/10 px-6 py-3 text-center text-sm font-bold ring-1 ring-white/20 transition hover:bg-white/20">
-              Ücretsiz İlan Ver
-            </Link>
+      <section className="relative overflow-hidden rounded-2xl bg-[#0e3b22] px-6 py-14 text-center text-white sm:px-12 sm:py-20">
+        {Object.entries(PEOPLE).map(([k, p]) => (
+          <div key={k} className={`absolute ${p.pos} overflow-hidden rounded-xl shadow-xl`}
+            style={{ background: p.bg, height: 150 }}>
+            <div className="flex h-full items-center justify-center text-5xl font-black text-white/40">
+              {p.name[0]}
+            </div>
+            <div className="absolute bottom-1.5 left-2 text-left">
+              <p className="text-[13px] font-bold leading-none">{p.name}</p>
+              <p className="text-[10px] text-white/80">{p.role}</p>
+            </div>
           </div>
-          <div className="mt-8 grid grid-cols-3 gap-4 text-center">
-            {[['50', 'Aktif ilan'], ['%98', 'Memnuniyet'], ['7/24', 'Teklif akışı']].map(([v, l]) => (
-              <div key={l} className="rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
-                <p className="text-xl font-black sm:text-2xl">{v}</p>
-                <p className="text-[11px] text-slate-400 sm:text-xs">{l}</p>
-              </div>
-            ))}
-          </div>
+        ))}
+
+        <h1 className="relative mx-auto max-w-3xl text-4xl font-medium leading-[1.15] tracking-tight sm:text-[56px]">
+          Find the right <span className="hero-serif">freelance</span><br />service, right away
+        </h1>
+
+        <form
+          onSubmit={(e) => { e.preventDefault(); router.push(`/jobs?search=${encodeURIComponent(q)}`); }}
+          className="relative mx-auto mt-8 flex max-w-2xl items-center gap-2 rounded-2xl bg-white p-2 shadow-2xl"
+        >
+          <input
+            value={q} onChange={(e) => setQ(e.target.value)}
+            placeholder="What service are you looking for?"
+            className="w-full bg-transparent px-4 py-3 text-[16px] text-[#222325] outline-none placeholder:text-[#95979d]"
+          />
+          <button aria-label="Ara"
+            className="grid h-[48px] w-[56px] shrink-0 place-items-center rounded-xl bg-[#0e3b22] text-white transition hover:bg-black">
+            <Search size={20} />
+          </button>
+        </form>
+
+        <div className="relative mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[15px]">
+          <span className="font-semibold text-white/60">Trusted by:</span>
+          {TRUSTED.map((t) => (
+            <span key={t} className="font-bold tracking-wide text-white/55">{t}</span>
+          ))}
         </div>
       </section>
 
-      {/* FEATURED */}
+      {/* KATEGORİLER */}
+      <section>
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9">
+          {CATS.map(({ label, icon: Icon, q: query }) => (
+            <Link key={label} href={`/jobs?search=${encodeURIComponent(query)}`}
+              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.15)] transition hover:-translate-y-1 hover:shadow-lg">
+              <Icon size={26} strokeWidth={1.6} className="text-[#222325] transition group-hover:text-[#1DBF73]" />
+              <p className="mt-3 text-[13px] font-semibold leading-snug">{label}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* POPÜLER */}
       <section>
         <div className="mb-4 flex items-end justify-between">
-          <div>
-            <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">Öne çıkan işler</h2>
-            <p className="text-sm text-slate-500">Bütçe ve yetenek etiketleriyle hızlıca göz at</p>
-          </div>
-          <Link href="/jobs" className="hidden text-sm font-semibold text-indigo-600 hover:underline sm:block">Tümü →</Link>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Popular services</h2>
+          <Link href="/jobs" className="hidden text-sm font-semibold text-[#1DBF73] hover:underline sm:block">
+            Tümünü gör →
+          </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((f, i) => (
-            <Link key={f.id} href={`/jobs/${f.id}`} className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-              <div className={`h-1.5 bg-gradient-to-r ${GRADS[i % GRADS.length]}`} />
-              <div className="flex flex-1 flex-col p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-bold text-slate-900 group-hover:text-indigo-700">{f.title}</h3>
-                  <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
-                    ${Number(f.budget).toLocaleString('en-US')}
-                  </span>
-                </div>
-                <p className="mt-1.5 line-clamp-2 text-sm text-slate-500">{f.description}</p>
-                <p className="mt-2 text-xs font-semibold text-slate-400">{f.client_name} · 💬 {f.proposal_count} teklif</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {(f.skills ?? []).slice(0, 4).map((t: string) => (
-                    <span key={t} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">#{t}</span>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {gigs.map((g) => (
+            <Link key={g.id} href={`/jobs/${g.id}`}
+              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+              <div className="flex h-36 items-center justify-center bg-gradient-to-br from-[#0e3b22] to-[#1DBF73] text-5xl font-black text-white/50">
+                {g.title[0]}
+              </div>
+              <div className="p-4">
+                <p className="text-xs font-semibold text-[#62646a]">{g.client_name} · <span className="inline-flex items-center gap-1 text-[#222325]"><Star size={12} className="fill-amber-400 text-amber-400" /> Yeni</span></p>
+                <h3 className="mt-1 line-clamp-2 font-semibold leading-snug group-hover:text-[#1DBF73]">{g.title}</h3>
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {(g.skills ?? []).slice(0, 3).map((s) => (
+                    <span key={s} className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-[#62646a]">#{s}</span>
                   ))}
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
+                  <span className="text-xs font-semibold text-[#62646a]">💬 {g.proposal_count} teklif</span>
+                  <span className="font-extrabold">From ${Number(g.budget).toLocaleString('en-US')}</span>
                 </div>
               </div>
             </Link>
@@ -101,19 +134,29 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* STEPS */}
+      {/* NASIL ÇALIŞIR + CTA */}
       <section className="grid gap-4 md:grid-cols-3">
         {[
-          ['1️⃣', 'İlanı yayınla', 'Başlık, bütçe ve yetenekleri gir. 30 saniyede yayında.'],
-          ['💬', 'Teklifleri topla', 'Freelancerlar 3 adımlı sihirbazla fiyat + ön yazı gönderir.'],
-          ['⚡', 'Tek tıkla ata', 'Kabul et → transaction ile iş assigned olur, diğerleri reddedilir.'],
-        ].map(([e, t, d]) => (
-          <div key={t} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-2xl">{e}</p>
-            <h3 className="mt-2 font-bold">{t}</h3>
-            <p className="mt-1 text-sm text-slate-500">{d}</p>
+          ['İlanı yayınla', 'Başlık, bütçe ve yetenekleri gir. 30 saniyede yayında.'],
+          ['Teklifleri topla', 'Freelancerlar fiyat + ön yazı ile başvurur.'],
+          ['Tek tıkla ata', 'Kabul et → iş assigned olur, diğerleri reddedilir.'],
+        ].map(([t, d], i) => (
+          <div key={t} className="rounded-2xl bg-[#f5f5f5] p-6">
+            <p className="text-sm font-bold text-[#1DBF73]">0{i + 1}</p>
+            <h3 className="mt-1 text-lg font-bold">{t}</h3>
+            <p className="mt-1 text-sm text-[#62646a]">{d}</p>
           </div>
         ))}
+      </section>
+
+      <section className="flex flex-col items-center justify-between gap-4 rounded-2xl bg-[#0e3b22] px-8 py-10 text-white sm:flex-row">
+        <div>
+          <h3 className="text-2xl font-bold">İşveren misin? İlk ilanını ücretsiz yayınla.</h3>
+          <p className="mt-1 text-white/70">Dakikalar içinde teklif almaya başla.</p>
+        </div>
+        <Link href="/post-job" className="rounded-lg bg-[#1DBF73] px-8 py-3.5 font-bold text-white transition hover:bg-[#19a463]">
+          İlan Ver
+        </Link>
       </section>
     </div>
   );

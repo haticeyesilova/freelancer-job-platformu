@@ -28,10 +28,13 @@ otomatik olarak migrasyon + seed çalıştırır (veritabanı boşsa 50 ilan yü
   böylece listeler veriyle asla uyuşmaz.
 - Sayfalama sunucu tarafında; arama 350 ms debounce ile tetiklenir.
 
-## Demo auth
+## Demo auth (e-posta + şifre)
 
-Header `x-user-id`: 1=client (Acme Ltd), 2=Elif freelancer, 3=Mert freelancer.
-UI'da İşler sayfasındaki rol seçici `localStorage demo-user-id` yazar.
+- `POST /api/auth/register` (name, email, password≥6, role=client|freelancer)
+- `POST /api/auth/login`, `POST /api/auth/logout` — httpOnly cookie `fh_session`
+- `GET /api/me` — o anki kullanıcı
+- Seed sonrası mevcut demo hesapların şifresi: `123456` (`npm run db:passwords`)
+- Örn: `contact@novadigital.test` (işveren), `elif@test.com` (freelancer)
 
 ## Kontrol listesi
 

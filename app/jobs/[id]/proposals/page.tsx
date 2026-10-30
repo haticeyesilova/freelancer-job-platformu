@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Avatar, Tag, Button, Modal, message, Empty, Spin } from 'antd';
+import { useAuth } from '@/components/AuthProvider';
 
 const pill: Record<string, string> = {
   pending: 'bg-blue-50 text-blue-700 ring-blue-200',
@@ -14,17 +15,19 @@ export default function IncomingProposals() {
   const id = params.id;
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const { user } = useAuth();
 
   const load = async () => {
+    if (!user) return;
     setLoading(true);
     try {
-      const res = await fetch(`/api/jobs/${id}/proposals`, { headers: { 'x-user-id': localStorage.getItem('demo-user-id') ?? '1' } });
+      const res = await fetch(`/api/jobs/${id}/proposals`);
       const json = await res.json();
       if (!res.ok) return message.error(json.error ?? 'Yüklenemedi');
       setRows(json.data ?? []);
     } finally { setLoading(false); }
   };
-  useEffect(() => { load(); }, [id]);
+  useEffect(() => { load(); }, [id, user]);
 
   const act = async (pid: number, kind: 'accept' | 'reject') => {
     if (kind === 'accept') {
@@ -33,7 +36,7 @@ export default function IncomingProposals() {
       });
       if (!ok) return;
     }
-    const res = await fetch(`/api/proposals/${pid}/${kind}`, { method: 'PATCH', headers: { 'x-user-id': localStorage.getItem('demo-user-id') ?? '1' } });
+    const res = await fetch(`/api/proposals/${pid}/${kind}`, { method: 'PATCH', });
     const json = await res.json();
     if (!res.ok) return message.error(json.error ?? 'İşlem başarısız');
     message.success(kind === 'accept' ? 'Kabul edildi 🎉' : 'Reddedildi.');

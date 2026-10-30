@@ -6,8 +6,11 @@ export function validateJob(input: { title?: unknown; description?: unknown; bud
   return null;
 }
 
+export const MIN_COVER_LENGTH = 20;
+
 export function validateProposal(input: { price?: unknown; cover_letter?: unknown }) {
   if (!input.price || Number(input.price) <= 0) return 'Fiyat 0’dan büyük olmalı.';
-  if (!input.cover_letter || String(input.cover_letter).trim().length < 50) return 'Ön yazı en az 50 karakter olmalı.';
+  if (!input.cover_letter || String(input.cover_letter).trim().length < MIN_COVER_LENGTH)
+    return `Ön yazı en az ${MIN_COVER_LENGTH} karakter olmalı.`;
   return null;
 }

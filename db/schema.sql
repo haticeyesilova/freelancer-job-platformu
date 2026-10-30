@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS users (
   id          SERIAL PRIMARY KEY,
   name        VARCHAR(120) NOT NULL,
   email       VARCHAR(180) NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL DEFAULT '',
   role        VARCHAR(20) NOT NULL CHECK (role IN ('client', 'freelancer')),
   skills      TEXT[] NOT NULL DEFAULT '{}',
   rating      NUMERIC(2,1) NOT NULL DEFAULT 0 CHECK (rating >= 0 AND rating <= 5),
@@ -30,7 +31,7 @@ CREATE TABLE IF NOT EXISTS proposals (
   job_id        INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
   freelancer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   price         NUMERIC(12,2) NOT NULL CHECK (price > 0),
-  cover_letter  TEXT NOT NULL CHECK (char_length(cover_letter) >= 50),
+  cover_letter  TEXT NOT NULL CHECK (char_length(cover_letter) >= 20),
   status        VARCHAR(20) NOT NULL DEFAULT 'pending'
                 CHECK (status IN ('pending', 'accepted', 'rejected')),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),

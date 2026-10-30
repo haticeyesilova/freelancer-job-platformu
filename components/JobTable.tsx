@@ -52,7 +52,7 @@ export default function JobTable({ data, loading }: { data: JobRow[]; loading: b
       <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
         <Table dataSource={data} rowKey="id" loading={loading} pagination={false} scroll={{ x: 600 }}>
           <Table.Column title="İş" dataIndex="title" render={(t: string, r: JobRow) => (
-            <Link href={`/jobs/${r.id}`} className="font-semibold text-slate-900 hover:text-indigo-600">
+            <Link href={`/jobs/${r.id}`} className="font-semibold text-slate-900 hover:text-[#1DBF73]">
               {t}<span className="block text-xs font-normal text-slate-400">{r.client_name}</span>
             </Link>
           )} />

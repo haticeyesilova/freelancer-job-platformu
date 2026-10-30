@@ -9,12 +9,14 @@
     "lint": "eslint",
     "db:init": "node scripts/init-db.mjs",
     "db:migrate": "node scripts/migrate.mjs",
-    "db:seed": "node scripts/seed-jobs.mjs"
+    "db:seed": "node scripts/seed-jobs.mjs",
+    "db:passwords": "node scripts/seed-passwords.mjs"
   },
   "dependencies": {
     "@ant-design/nextjs-registry": "^1.0.2",
     "@tailwindcss/postcss": "^4.3.3",
     "antd": "^5.22.0",
+    "bcryptjs": "^3.0.3",
     "lucide-react": "^1.50.0",
     "next": "16.3.5",
     "pg": "^8.13.1",
@@ -23,6 +25,7 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^3.0.0",
     "@types/node": "^20",
     "@types/pg": "^8.11.0",
     "@types/react": "^19",

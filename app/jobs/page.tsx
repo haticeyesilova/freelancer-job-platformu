@@ -4,9 +4,11 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Empty, message, Pagination, Select, Spin } from 'antd';
 import {
-  Search, MapPin, Clock, Heart, SlidersHorizontal, X, Briefcase,
+  Search, MapPin, Clock, SlidersHorizontal, X, Briefcase,
   Building2, Users, Check, RotateCcw, LayoutGrid, List,
 } from 'lucide-react';
+import { useAuth } from '@/components/AuthProvider';
+import FavoriteButton from '@/components/FavoriteButton';
 
 const PAGE_SIZE = 12;
 
@@ -104,12 +106,7 @@ function JobsInner() {
   const [minBudget, setMinBudget] = useState(0);
   const [maxBudget, setMaxBudget] = useState(BUDGET_MAX);
 
-  const [favs, setFavs] = useState<number[]>([]);
   const reqId = useRef(0);
-
-  useEffect(() => {
-    try { setFavs(JSON.parse(localStorage.getItem('fav-jobs') ?? '[]')); } catch { /* yok */ }
-  }, []);
 
   // Arama kutusu debounce ile API'ye gider
   useEffect(() => {
@@ -153,15 +150,7 @@ function JobsInner() {
   // Filtre değiştiğinde ilk sayfaya dön ve yeniden yükle
   useEffect(() => { load(1); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [load]);
 
-  const toggleFav = (id: number) => {
-    setFavs((f) => {
-      const n = f.includes(id) ? f.filter((x) => x !== id) : [...f, id];
-      localStorage.setItem('fav-jobs', JSON.stringify(n));
-      return n;
-    });
-  };
-
-  const toggle = (arr: string[], v: string, set: (x: string[]) => void) =>
+    const toggle = (arr: string[], v: string, set: (x: string[]) => void) =>
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
   /* ---------- filtre listeleri: sabit sıra + veriden gelen fazladan değerler ---------- */
@@ -306,7 +295,6 @@ function JobsInner() {
 
   /* ---------- ilan kartı ---------- */
   const jobCard = (job: JobRow, idx: number) => {
-    const isFav = favs.includes(job.id);
     return (
       <article key={job.id}
         className="group flex flex-col rounded-[1.4rem] border border-[#e9e7ee] bg-white p-5 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[#d6d3e4] hover:shadow-[0_20px_40px_-18px_rgba(15,23,42,0.28)]">
@@ -360,17 +348,13 @@ function JobsInner() {
           <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#e2e4ea] px-3 py-[11px] text-[12.5px] font-semibold text-[#5a6170]">
             <Users size={14} strokeWidth={1.9} /> {job.proposal_count}
           </span>
-          <button onClick={() => toggleFav(job.id)} aria-label="Favorilere ekle"
-            className="grid h-[43px] w-[43px] shrink-0 place-items-center rounded-xl border border-[#e2e4ea] transition-all duration-200 hover:scale-105 active:scale-95">
-            <Heart size={17} strokeWidth={1.9} className={isFav ? 'fill-[#f04438] text-[#f04438]' : 'text-[#8a90a0]'} />
-          </button>
+          <FavoriteButton jobId={job.id} className="h-[43px] w-[43px] shrink-0" />
         </div>
       </article>
     );
   };
 
   const jobRow = (job: JobRow) => {
-    const isFav = favs.includes(job.id);
     return (
       <Link key={job.id} href={`/jobs/${job.id}`}
         className="flex flex-col gap-3 rounded-[1.2rem] border border-[#e9e7ee] bg-white p-4 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06)] transition hover:border-[#d6d3e4] hover:shadow-md sm:flex-row sm:items-center">
@@ -391,10 +375,7 @@ function JobsInner() {
           </span>
           <span className="text-[15px] font-extrabold text-[#191c20]">{fmtMoney(Number(job.budget))}</span>
           <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#8a90a0]"><Users size={13} />{job.proposal_count}</span>
-          <button onClick={(e) => { e.preventDefault(); toggleFav(job.id); }} aria-label="Favorilere ekle"
-            className="grid h-9 w-9 place-items-center rounded-lg border border-[#e2e4ea]">
-            <Heart size={16} strokeWidth={1.9} className={isFav ? 'fill-[#f04438] text-[#f04438]' : 'text-[#8a90a0]'} />
-          </button>
+          <FavoriteButton jobId={job.id} className="h-9 w-9" size={16} />
         </div>
       </Link>
     );
