@@ -20,15 +20,18 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (row.job_status !== 'open') return NextResponse.json({ error: 'İş zaten atandı/kapandı.' }, { status: 400 });
   if (row.status !== 'pending') return NextResponse.json({ error: 'Teklif beklemede değil.' }, { status: 400 });
 
-  await db.query('BEGIN');
+  const client = await (db as unknown as { connect: () => Promise<{ query: (t: string, p?: unknown[]) => Promise<unknown>; release: () => void }> }).connect();
   try {
-    await db.query(`UPDATE proposals SET status = 'accepted' WHERE id = $1`, [proposalId]);
-    await db.query(`UPDATE proposals SET status = 'rejected' WHERE job_id = $1 AND id <> $2 AND status = 'pending'`, [row.job_id, proposalId]);
-    await db.query(`UPDATE jobs SET status = 'assigned' WHERE id = $1`, [row.job_id]);
-    await db.query('COMMIT');
+    await client.query('BEGIN');
+    await client.query(`UPDATE proposals SET status = 'accepted' WHERE id = $1`, [proposalId]);
+    await client.query(`UPDATE proposals SET status = 'rejected' WHERE job_id = $1 AND id <> $2 AND status = 'pending'`, [row.job_id, proposalId]);
+    await client.query(`UPDATE jobs SET status = 'assigned' WHERE id = $1`, [row.job_id]);
+    await client.query('COMMIT');
   } catch (e) {
-    await db.query('ROLLBACK');
+    await client.query('ROLLBACK');
     throw e;
+  } finally {
+    client.release();
   }
 
   const count = await db.query(`SELECT COUNT(*)::int AS c FROM proposals WHERE job_id = $1 AND status = 'rejected'`, [row.job_id]);

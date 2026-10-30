@@ -15,7 +15,7 @@ export default function Home() {
         <div className="pointer-events-none absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-violet-600/30 blur-3xl" />
         <div className="relative max-w-2xl">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-200 ring-1 ring-white/15">
-            ● 3 aktif iş · 2 freelancer çevrimiçi
+            ● 15+ aktif iş · freelancerlar çevrimiçi
           </span>
           <h1 className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-5xl">
             İşini yayınla,<br />en iyi <span className="bg-gradient-to-r from-indigo-300 to-violet-300 bg-clip-text text-transparent">teklifi</span> kap.
