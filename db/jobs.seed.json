@@ -1,0 +1,936 @@
+[
+  {
+    "title": "Modern e-ticaret sitesi (Next.js + Stripe)",
+    "description": "Moda markası için ürün listeleme, varyant seçimi, sepette giriş (B2B/B2C) ve Stripe ödeme akışı. Admin sipariş paneli ve kargo entegrasyonu dahil. 4 haftada teslim.",
+    "budget": 32000,
+    "skills": [
+      "nextjs",
+      "react",
+      "typescript",
+      "stripe"
+    ],
+    "status": "open",
+    "client": "Acme Ltd",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Hybrid",
+    "experience_level": "Senior",
+    "days_ago": 1
+  },
+  {
+    "title": "Kurumsal web sitesi + headless CMS (TR/EN)",
+    "description": "Danışmanlık firması için çok dilli kurumsal site, blog modülü, SEO altyapısı ve iletişim formu. Figma dosyaları hazır. 3 haftada teslim.",
+    "budget": 18000,
+    "skills": [
+      "nextjs",
+      "react",
+      "tailwind",
+      "seo"
+    ],
+    "status": "open",
+    "client": "Nova Digital",
+    "location": "Ankara",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Remote",
+    "experience_level": "Mid",
+    "days_ago": 2
+  },
+  {
+    "title": "React dashboard + grafik raporlama",
+    "description": "SaaS abonelik metrikleri için filtreli dashboard, gerçek zamanlı grafikler, rol bazlı yetkilendirme ve CSV/PDF dışa aktarım. 3 haftada teslim.",
+    "budget": 26000,
+    "skills": [
+      "react",
+      "typescript",
+      "recharts",
+      "postgresql"
+    ],
+    "status": "open",
+    "client": "VeriSoft",
+    "location": "İstanbul",
+    "schedule": "Project work",
+    "employment_type": "Flexible schedule",
+    "work_style": "Hybrid",
+    "experience_level": "Senior",
+    "days_ago": 3
+  },
+  {
+    "title": "Node.js REST API + PostgreSQL",
+    "description": "Kimlik doğrulama, CRUD endpointleri, sayfalama, filtreleme ve rate limit içeren production kalitesinde REST API. OpenAPI dokümanı ile teslim.",
+    "budget": 15000,
+    "skills": [
+      "node",
+      "postgresql",
+      "typescript",
+      "rest"
+    ],
+    "status": "open",
+    "client": "Anadolu Teknoloji",
+    "location": "İzmir",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Office",
+    "experience_level": "Mid",
+    "days_ago": 4
+  },
+  {
+    "title": "Mobil uyumlu portföy sitesi",
+    "description": "Fotoğrafçı için galeri, lightbox, randevu formu ve Instagram beslemesi. Animasyonlu ve hızlı açılan tasarım. 10 günde teslim.",
+    "budget": 9000,
+    "skills": [
+      "react",
+      "tailwind",
+      "seo"
+    ],
+    "status": "closed",
+    "client": "BlueWave Studio",
+    "location": "Antalya",
+    "schedule": "Project work",
+    "employment_type": "Flexible schedule",
+    "work_style": "Remote",
+    "experience_level": "Entry",
+    "days_ago": 5
+  },
+  {
+    "title": "Rezervasyon ve randevu uygulaması",
+    "description": "Masa planı, online rezervasyon, SMS onayı ve yoğunluk takvimi. Ödeme entegrasyonu ve yönetici paneli dahil. 4 haftada teslim.",
+    "budget": 24000,
+    "skills": [
+      "nextjs",
+      "postgresql",
+      "node",
+      "tailwind"
+    ],
+    "status": "open",
+    "client": "E-Ticaret Group",
+    "location": "Bursa",
+    "schedule": "Full-time",
+    "employment_type": "Shift work",
+    "work_style": "Hybrid",
+    "experience_level": "Mid",
+    "days_ago": 6
+  },
+  {
+    "title": "CRM mini paneli (Ant Design)",
+    "description": "Müşteri listesi, gelişmiş filtreli tablo, teklif takibi ve kullanıcı yetkilendirme. Mevcut API hazır, 2 haftada teslim.",
+    "budget": 17000,
+    "skills": [
+      "react",
+      "antd",
+      "postgresql",
+      "typescript"
+    ],
+    "status": "open",
+    "client": "Bulut Teknoloji",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Remote",
+    "experience_level": "Mid",
+    "days_ago": 7
+  },
+  {
+    "title": "Logo ve kurumsal kimlik paketi",
+    "description": "Logo tasarımı, renk ve tipografi kiti, kartvizit, zarf ve sosyal medya şablonları. 1 haftada teslim.",
+    "budget": 9500,
+    "skills": [
+      "figma",
+      "branding",
+      "illustration"
+    ],
+    "status": "open",
+    "client": "Kırmızı Ajans",
+    "location": "İstanbul",
+    "schedule": "Project work",
+    "employment_type": "Flexible schedule",
+    "work_style": "Remote",
+    "experience_level": "Mid",
+    "days_ago": 8
+  },
+  {
+    "title": "SEO teknik denetimi ve hız optimizasyonu",
+    "description": "Core Web Vitals, meta/OG etiketleri, sitemap, robots ve 90+ PageSpeed skoru hedefi. Önce/sonra raporlu teslim.",
+    "budget": 7500,
+    "skills": [
+      "seo",
+      "nextjs",
+      "performance"
+    ],
+    "status": "open",
+    "client": "Nova Digital",
+    "location": "Remote",
+    "schedule": "Part-time",
+    "employment_type": "Flexible schedule",
+    "work_style": "Remote",
+    "experience_level": "Mid",
+    "days_ago": 9
+  },
+  {
+    "title": "Canlı destek widget ve operatör paneli",
+    "description": "WebSocket tabanlı canlı destek kutusu, operatör paneli, hazır cevaplar ve bildirim sistemi. 3 haftada teslim.",
+    "budget": 21000,
+    "skills": [
+      "node",
+      "react",
+      "websocket",
+      "postgresql"
+    ],
+    "status": "open",
+    "client": "VeriSoft",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Shift work",
+    "work_style": "Office",
+    "experience_level": "Senior",
+    "days_ago": 10
+  },
+  {
+    "title": "Veri görselleştirme paneli",
+    "description": "Satış verisi için interaktif grafikler, gelişmiş filtreler ve PDF rapor çıktısı. Tasarım ekibiyle haftalık toplantı.",
+    "budget": 13500,
+    "skills": [
+      "react",
+      "typescript",
+      "recharts",
+      "d3"
+    ],
+    "status": "open",
+    "client": "Anadolu Teknoloji",
+    "location": "Ankara",
+    "schedule": "Part-time",
+    "employment_type": "Flexible schedule",
+    "work_style": "Hybrid",
+    "experience_level": "Mid",
+    "days_ago": 11
+  },
+  {
+    "title": "İlan ve freelance platformu MVP",
+    "description": "Kategori, ilan arama/filtreleme, favoriler, mesajlaşma ve teklif akışı. 5-6 haftada teslim.",
+    "budget": 38000,
+    "skills": [
+      "nextjs",
+      "postgresql",
+      "node",
+      "react"
+    ],
+    "status": "assigned",
+    "client": "Acme Ltd",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Hybrid",
+    "experience_level": "Expert",
+    "days_ago": 12
+  },
+  {
+    "title": "React Native mobil uygulama (iOS + Android)",
+    "description": "Finans uygulaması için iOS ve Android build, push notification, biyometrik giriş ve cihazlar arası senkronizasyon.",
+    "budget": 34000,
+    "skills": [
+      "react",
+      "reactnative",
+      "typescript",
+      "mobile"
+    ],
+    "status": "open",
+    "client": "Finans Labs",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Office",
+    "experience_level": "Senior",
+    "days_ago": 13
+  },
+  {
+    "title": "Microservice API gateway ve Docker",
+    "description": "API gateway, rate limiting, circuit breaker ve tam docker-compose orkestrasyonu. CI/CD pipeline kurulumu dahil.",
+    "budget": 28000,
+    "skills": [
+      "node",
+      "docker",
+      "microservices",
+      "postgresql"
+    ],
+    "status": "open",
+    "client": "Bulut Teknoloji",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Hybrid",
+    "experience_level": "Senior",
+    "days_ago": 14
+  },
+  {
+    "title": "WordPress hızlandırma ve güvenlik",
+    "description": "Cache, CDN, görsel optimizasyonu ve güvenlik açıklarının kapatılması. PageSpeed 90+ hedefi.",
+    "budget": 6500,
+    "skills": [
+      "wordpress",
+      "seo",
+      "performance"
+    ],
+    "status": "open",
+    "client": "BlueWave Studio",
+    "location": "İzmir",
+    "schedule": "Project work",
+    "employment_type": "Full day",
+    "work_style": "Remote",
+    "experience_level": "Entry",
+    "days_ago": 15
+  },
+  {
+    "title": "SaaS abonelik ve ödeme entegrasyonu",
+    "description": "Stripe/iyzico abonelik planları, webhook yönetimi, faturalama ve müşteri portali. 3 haftada teslim.",
+    "budget": 23000,
+    "skills": [
+      "stripe",
+      "node",
+      "react",
+      "postgresql"
+    ],
+    "status": "open",
+    "client": "Finans Labs",
+    "location": "Ankara",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Remote",
+    "experience_level": "Senior",
+    "days_ago": 16
+  },
+  {
+    "title": "Figma'dan React'e yüksek sadakatli arayüz",
+    "description": "Tasarım sistemi kütüphanesi ve 12 ekranın pixel-perfect React implementasyonu. Storybook dokümantasyonu dahil.",
+    "budget": 16000,
+    "skills": [
+      "react",
+      "figma",
+      "tailwind",
+      "storybook"
+    ],
+    "status": "open",
+    "client": "Kırmızı Ajans",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Flexible schedule",
+    "work_style": "Hybrid",
+    "experience_level": "Mid",
+    "days_ago": 17
+  },
+  {
+    "title": "WhatsApp Business API entegrasyonu",
+    "description": "Sipariş onayı, randevu hatırlatması ve otomatik yanıt akışları için chatbot. Webhook ve panel dahil.",
+    "budget": 14500,
+    "skills": [
+      "node",
+      "api",
+      "whatsapp",
+      "postgresql"
+    ],
+    "status": "open",
+    "client": "E-Ticaret Group",
+    "location": "İstanbul",
+    "schedule": "Part-time",
+    "employment_type": "Flexible schedule",
+    "work_style": "Remote",
+    "experience_level": "Mid",
+    "days_ago": 18
+  },
+  {
+    "title": "ETL ve veri ambarı kurulumu",
+    "description": "PostgreSQL verilerinin dönüşümü, veri kalitesi kontrolleri ve metrik tablolarının kurulması. Airflow ile orkestrasyon.",
+    "budget": 27000,
+    "skills": [
+      "python",
+      "postgresql",
+      "airflow",
+      "etl"
+    ],
+    "status": "closed",
+    "client": "VeriSoft",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Hybrid",
+    "experience_level": "Senior",
+    "days_ago": 19
+  },
+  {
+    "title": "Podcast yayın platformu (Next.js + Sanity)",
+    "description": "Bölüm listeleme, ses player, RSS feed ve Sanity CMS ile içerik yönetimi. 3 haftada teslim.",
+    "budget": 19000,
+    "skills": [
+      "nextjs",
+      "sanity",
+      "react",
+      "seo"
+    ],
+    "status": "open",
+    "client": "Nova Digital",
+    "location": "Remote",
+    "schedule": "Project work",
+    "employment_type": "Flexible schedule",
+    "work_style": "Remote",
+    "experience_level": "Mid",
+    "days_ago": 20
+  },
+  {
+    "title": "Kurumsal kimlik ve sosyal medya şablonları",
+    "description": "Figma kit, LinkedIn/Instagram şablonları ve 12 sayfalık marka kılavuzu. Revizyon dahil.",
+    "budget": 8200,
+    "skills": [
+      "figma",
+      "branding",
+      "illustration"
+    ],
+    "status": "open",
+    "client": "Kırmızı Ajans",
+    "location": "İstanbul",
+    "schedule": "Part-time",
+    "employment_type": "Flexible schedule",
+    "work_style": "Remote",
+    "experience_level": "Entry",
+    "days_ago": 21
+  },
+  {
+    "title": "Node.js mikroservis ve message queue",
+    "description": "RabbitMQ tabanlı sipariş ve bildirim servisleri, retry mekanizması ve izleme metrikleri.",
+    "budget": 29000,
+    "skills": [
+      "node",
+      "microservices",
+      "rabbitmq",
+      "docker"
+    ],
+    "status": "open",
+    "client": "Anadolu Teknoloji",
+    "location": "İzmir",
+    "schedule": "Full-time",
+    "employment_type": "Shift work",
+    "work_style": "Office",
+    "experience_level": "Expert",
+    "days_ago": 22
+  },
+  {
+    "title": "Blog ve headless CMS kurulumu",
+    "description": "Editör paneli, taslak/önizleme akışı, görsel optimizasyonu ve RSS. 2 haftada teslim.",
+    "budget": 11000,
+    "skills": [
+      "nextjs",
+      "seo",
+      "tailwind"
+    ],
+    "status": "open",
+    "client": "BlueWave Studio",
+    "location": "İzmir",
+    "schedule": "Project work",
+    "employment_type": "Full day",
+    "work_style": "Remote",
+    "experience_level": "Mid",
+    "days_ago": 23
+  },
+  {
+    "title": "Test otomasyonu ve CI kurulumu",
+    "description": "Playwright ile uçtan uca testler, GitHub Actions pipeline ve kapsam raporları. Regression süreci kurulumu.",
+    "budget": 18500,
+    "skills": [
+      "testing",
+      "playwright",
+      "ci",
+      "typescript"
+    ],
+    "status": "open",
+    "client": "Bulut Teknoloji",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Hybrid",
+    "experience_level": "Senior",
+    "days_ago": 24
+  },
+  {
+    "title": "Anket ve oylama uygulaması",
+    "description": "Anket oluşturma, segmentleme, canlı sonuç grafikleri ve paylaşılabilir linkler. 2 haftada teslim.",
+    "budget": 9800,
+    "skills": [
+      "nextjs",
+      "react",
+      "postgresql"
+    ],
+    "status": "open",
+    "client": "Sağlık Bilişim",
+    "location": "Ankara",
+    "schedule": "Part-time",
+    "employment_type": "Flexible schedule",
+    "work_style": "Remote",
+    "experience_level": "Entry",
+    "days_ago": 25
+  },
+  {
+    "title": "REST API dokümantasyonu ve SDK",
+    "description": "OpenAPI 3 şeması, Postman koleksiyonu, TypeScript SDK ve örnek kodların hazırlanması.",
+    "budget": 12500,
+    "skills": [
+      "rest",
+      "typescript",
+      "node",
+      "documentation"
+    ],
+    "status": "assigned",
+    "client": "Finans Labs",
+    "location": "İstanbul",
+    "schedule": "Project work",
+    "employment_type": "Flexible schedule",
+    "work_style": "Remote",
+    "experience_level": "Mid",
+    "days_ago": 26
+  },
+  {
+    "title": "IoT cihaz yönetim paneli",
+    "description": "Cihaz listeleme, canlı telemetri grafikleri, alarm kuralları ve firmware yönetimi. MQTT altyapısı dahil.",
+    "budget": 31000,
+    "skills": [
+      "react",
+      "node",
+      "mqtt",
+      "postgresql"
+    ],
+    "status": "open",
+    "client": "VeriSoft",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Shift work",
+    "work_style": "Office",
+    "experience_level": "Expert",
+    "days_ago": 27
+  },
+  {
+    "title": "Landing page hızlandırma (Core Web Vitals)",
+    "description": "LCP/INP/CLS darboğazlarının tespiti ve düzeltilmesi. Lighthouse raporlarıyla teslim.",
+    "budget": 6800,
+    "skills": [
+      "performance",
+      "nextjs",
+      "seo"
+    ],
+    "status": "open",
+    "client": "Nova Digital",
+    "location": "Remote",
+    "schedule": "Project work",
+    "employment_type": "Full day",
+    "work_style": "Remote",
+    "experience_level": "Mid",
+    "days_ago": 28
+  },
+  {
+    "title": "Sosyal medya yönetim paneli",
+    "description": "İçerik takvimi, çoklu platform yayınlama, analitik raporları ve ekip yetkilendirme.",
+    "budget": 20500,
+    "skills": [
+      "react",
+      "typescript",
+      "node",
+      "postgresql"
+    ],
+    "status": "open",
+    "client": "E-Ticaret Group",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Hybrid",
+    "experience_level": "Mid",
+    "days_ago": 29
+  },
+  {
+    "title": "Ödeme formu ve PCI uyumlu checkout",
+    "description": "3D Secure, tokenizasyon, taksit seçenekleri ve test ortamı senaryolarıyla ödeme altyapısı.",
+    "budget": 25000,
+    "skills": [
+      "stripe",
+      "node",
+      "react",
+      "security"
+    ],
+    "status": "open",
+    "client": "Finans Labs",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Office",
+    "experience_level": "Senior",
+    "days_ago": 30
+  },
+  {
+    "title": "Kubernetes ile dağıtım ve autoscaling",
+    "description": "Helm chart, CI/CD, log toplama, metrik panosu ve maliyet optimizasyonu.",
+    "budget": 33000,
+    "skills": [
+      "docker",
+      "kubernetes",
+      "ci",
+      "devops"
+    ],
+    "status": "open",
+    "client": "Bulut Teknoloji",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Shift work",
+    "work_style": "Office",
+    "experience_level": "Expert",
+    "days_ago": 31
+  },
+  {
+    "title": "Blog platformu (Ghost + özel tema)",
+    "description": "Ghost tabanlı içerik yönetimi, özel tasarım, üyelik sistemi ve yorum altyapısı.",
+    "budget": 8800,
+    "skills": [
+      "wordpress",
+      "seo",
+      "css"
+    ],
+    "status": "open",
+    "client": "BlueWave Studio",
+    "location": "İzmir",
+    "schedule": "Project work",
+    "employment_type": "Flexible schedule",
+    "work_style": "Remote",
+    "experience_level": "Entry",
+    "days_ago": 32
+  },
+  {
+    "title": "Video içerik platformu ve streaming",
+    "description": "Video yükleme, transkoding, HLS streaming ve oynatıcı. 4 haftada teslim.",
+    "budget": 36000,
+    "skills": [
+      "node",
+      "react",
+      "ffmpeg",
+      "postgresql"
+    ],
+    "status": "closed",
+    "client": "Anadolu Teknoloji",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Hybrid",
+    "experience_level": "Expert",
+    "days_ago": 33
+  },
+  {
+    "title": "Fiyatlandırma ve abonelik modeli tasarımı",
+    "description": "Raporlama ekranları, plan karşılaştırma, fatura geçmişi ve iptal akışı. 3 haftada teslim.",
+    "budget": 22000,
+    "skills": [
+      "react",
+      "stripe",
+      "postgresql",
+      "tailwind"
+    ],
+    "status": "open",
+    "client": "Acme Ltd",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Hybrid",
+    "experience_level": "Senior",
+    "days_ago": 34
+  },
+  {
+    "title": "SEO içerik ve anahtar kelime araştırması",
+    "description": "12 anahtar kelime için arama hacmi analizi, içerik takvimi ve meta yazımı. Raporlu teslim.",
+    "budget": 5500,
+    "skills": [
+      "seo",
+      "content",
+      "analytics"
+    ],
+    "status": "open",
+    "client": "Nova Digital",
+    "location": "Remote",
+    "schedule": "Part-time",
+    "employment_type": "Flexible schedule",
+    "work_style": "Remote",
+    "experience_level": "Entry",
+    "days_ago": 35
+  },
+  {
+    "title": "Bakım ve hata düzeltme paketi",
+    "description": "Mevcut Next.js projesinde 20+ hata düzeltme, performans iyileştirmesi ve 1 hafta destek paketi.",
+    "budget": 7200,
+    "skills": [
+      "nextjs",
+      "react",
+      "debugging"
+    ],
+    "status": "open",
+    "client": "Sağlık Bilişim",
+    "location": "Ankara",
+    "schedule": "Part-time",
+    "employment_type": "Shift work",
+    "work_style": "Remote",
+    "experience_level": "Mid",
+    "days_ago": 36
+  },
+  {
+    "title": "Chatbot ve müşteri hizmetleri asistanı",
+    "description": "LLM destekli soru-cevap botu, bilgi tabanı yönetimi ve WhatsApp/Telegram entegrasyonu.",
+    "budget": 27000,
+    "skills": [
+      "node",
+      "ai",
+      "api",
+      "postgresql"
+    ],
+    "status": "open",
+    "client": "VeriSoft",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Hybrid",
+    "experience_level": "Senior",
+    "days_ago": 37
+  },
+  {
+    "title": "E-ticaret stok ve depo yönetimi",
+    "description": "Stok giriş/çıkış, barkod entegrasyonu, depo transferleri ve envanter raporları.",
+    "budget": 26500,
+    "skills": [
+      "nextjs",
+      "postgresql",
+      "react",
+      "antd"
+    ],
+    "status": "open",
+    "client": "E-Ticaret Group",
+    "location": "Bursa",
+    "schedule": "Full-time",
+    "employment_type": "Shift work",
+    "work_style": "Office",
+    "experience_level": "Senior",
+    "days_ago": 38
+  },
+  {
+    "title": "Web socket canlı fiyat uygulaması",
+    "description": "Canlı fiyat akışı, emir defteri, grafikler ve geçmiş veri saklama. 3 haftada teslim.",
+    "budget": 30000,
+    "skills": [
+      "node",
+      "websocket",
+      "react",
+      "postgresql"
+    ],
+    "status": "open",
+    "client": "Finans Labs",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Office",
+    "experience_level": "Expert",
+    "days_ago": 39
+  },
+  {
+    "title": "Blog yazılımı ve kategori düzeni",
+    "description": "Kategori hiyerarşisi, yazı listesi, arama ve okuma süresi hesabı ile yazar profilleri.",
+    "budget": 6100,
+    "skills": [
+      "nextjs",
+      "seo",
+      "tailwind"
+    ],
+    "status": "assigned",
+    "client": "Kırmızı Ajans",
+    "location": "İstanbul",
+    "schedule": "Project work",
+    "employment_type": "Flexible schedule",
+    "work_style": "Remote",
+    "experience_level": "Entry",
+    "days_ago": 40
+  },
+  {
+    "title": "E-posta pazarlama otomasyonu",
+    "description": "Kampanya yönetimi, segmentasyon, A/B testi ve teslim raporları. 3 haftada teslim.",
+    "budget": 19500,
+    "skills": [
+      "node",
+      "email",
+      "postgresql",
+      "api"
+    ],
+    "status": "open",
+    "client": "Sağlık Bilişim",
+    "location": "Ankara",
+    "schedule": "Full-time",
+    "employment_type": "Flexible schedule",
+    "work_style": "Hybrid",
+    "experience_level": "Mid",
+    "days_ago": 41
+  },
+  {
+    "title": "Paket yöneticisi ve CI/CD",
+    "description": "Monorepo yapısı, paket versiyonlama, semantik sürümleme ve dağıtım pipeline'ı.",
+    "budget": 24500,
+    "skills": [
+      "node",
+      "ci",
+      "devops",
+      "docker"
+    ],
+    "status": "open",
+    "client": "Bulut Teknoloji",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Hybrid",
+    "experience_level": "Senior",
+    "days_ago": 42
+  },
+  {
+    "title": "Native mobil uygulama (Flutter)",
+    "description": "Çok platformlu uygulama, offline çalışma, push bildirimleri ve uçtan uca testler.",
+    "budget": 31000,
+    "skills": [
+      "flutter",
+      "dart",
+      "mobile"
+    ],
+    "status": "open",
+    "client": "Anadolu Teknoloji",
+    "location": "İzmir",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Office",
+    "experience_level": "Senior",
+    "days_ago": 43
+  },
+  {
+    "title": "3B ürün görselleştirme",
+    "description": "GLB/GLTF optimizasyonu, ürün konfigüratörü ve AR önizleme entegrasyonu.",
+    "budget": 23500,
+    "skills": [
+      "threejs",
+      "react",
+      "webgl"
+    ],
+    "status": "open",
+    "client": "E-Ticaret Group",
+    "location": "İstanbul",
+    "schedule": "Project work",
+    "employment_type": "Flexible schedule",
+    "work_style": "Remote",
+    "experience_level": "Expert",
+    "days_ago": 44
+  },
+  {
+    "title": "Çok dilli içerik yönetimi",
+    "description": "TR/EN/DE çeviri akışı, çevirmen paneli ve otomatik yayınlama. 3 haftada teslim.",
+    "budget": 17500,
+    "skills": [
+      "nextjs",
+      "react",
+      "i18n",
+      "postgresql"
+    ],
+    "status": "open",
+    "client": "Nova Digital",
+    "location": "Ankara",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Hybrid",
+    "experience_level": "Senior",
+    "days_ago": 45
+  },
+  {
+    "title": "Mobil cüzdan ve ödeme akışı",
+    "description": "Kart saklama, 3D Secure, bakiye yükleme ve işlem geçmişi. PCI uyumlu ve testli teslim.",
+    "budget": 34500,
+    "skills": [
+      "mobile",
+      "stripe",
+      "node",
+      "security"
+    ],
+    "status": "open",
+    "client": "Finans Labs",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Office",
+    "experience_level": "Expert",
+    "days_ago": 46
+  },
+  {
+    "title": "Staj projesi: backend geliştirici",
+    "description": "Node.js ve PostgreSQL öğrenme projesi. Mentorluk ve kod inceleme dahil, 3 ay.",
+    "budget": 1200,
+    "skills": [
+      "node",
+      "postgresql",
+      "git"
+    ],
+    "status": "closed",
+    "client": "Sağlık Bilişim",
+    "location": "Ankara",
+    "schedule": "Internship",
+    "employment_type": "Distant work",
+    "work_style": "Office",
+    "experience_level": "Entry",
+    "days_ago": 47
+  },
+  {
+    "title": "Topluluk etkinlik yönetim sitesi",
+    "description": "Etkinlik kaydı, bilet satışı, QR davetiye ve katılımcı paneli. 3 haftada teslim.",
+    "budget": 16500,
+    "skills": [
+      "nextjs",
+      "postgresql",
+      "stripe",
+      "tailwind"
+    ],
+    "status": "open",
+    "client": "BlueWave Studio",
+    "location": "İstanbul",
+    "schedule": "Project work",
+    "employment_type": "Flexible schedule",
+    "work_style": "Hybrid",
+    "experience_level": "Mid",
+    "days_ago": 48
+  },
+  {
+    "title": "Kurumsal içerik yönetim sistemi",
+    "description": "Çok dilli CMS, rol bazlı yayın akışı, medya kütüphanesi ve onay zinciri.",
+    "budget": 29000,
+    "skills": [
+      "nextjs",
+      "react",
+      "postgresql",
+      "typescript"
+    ],
+    "status": "open",
+    "client": "Acme Ltd",
+    "location": "İstanbul",
+    "schedule": "Full-time",
+    "employment_type": "Full day",
+    "work_style": "Hybrid",
+    "experience_level": "Senior",
+    "days_ago": 49
+  },
+  {
+    "title": "Gönüllü olarak topluluk web sitesi",
+    "description": "Sosyal kulüp için gönüllü proje: etkinlik sayfası, üye listesi ve basit duyuru paneli. Deneyim kazanmak için uygun.",
+    "budget": 1500,
+    "skills": [
+      "nextjs",
+      "tailwind",
+      "figma"
+    ],
+    "status": "open",
+    "client": "Kırmızı Ajans",
+    "location": "Remote",
+    "schedule": "Volunteering",
+    "employment_type": "Distant work",
+    "work_style": "Remote",
+    "experience_level": "Entry",
+    "days_ago": 50
+  }
+]

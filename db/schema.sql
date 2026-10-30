@@ -1,4 +1,4 @@
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id          SERIAL PRIMARY KEY,
   name        VARCHAR(120) NOT NULL,
   email       VARCHAR(180) NOT NULL UNIQUE,
@@ -8,7 +8,7 @@ CREATE TABLE users (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE jobs (
+CREATE TABLE IF NOT EXISTS jobs (
   id          SERIAL PRIMARY KEY,
   client_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   title       VARCHAR(200) NOT NULL,
@@ -17,10 +17,15 @@ CREATE TABLE jobs (
   skills      TEXT[] NOT NULL DEFAULT '{}',
   status      VARCHAR(20) NOT NULL DEFAULT 'open'
               CHECK (status IN ('open', 'assigned', 'closed')),
+  location    VARCHAR(120) NOT NULL DEFAULT 'Remote',
+  schedule    VARCHAR(40)  NOT NULL DEFAULT 'Full-time',
+  employment_type VARCHAR(40) NOT NULL DEFAULT 'Full day',
+  work_style  VARCHAR(40)  NOT NULL DEFAULT 'Remote',
+  experience_level VARCHAR(20) NOT NULL DEFAULT 'Mid',
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE proposals (
+CREATE TABLE IF NOT EXISTS proposals (
   id            SERIAL PRIMARY KEY,
   job_id        INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
   freelancer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -32,9 +37,13 @@ CREATE TABLE proposals (
   UNIQUE (job_id, freelancer_id)
 );
 
-CREATE INDEX idx_jobs_status ON jobs(status);
-CREATE INDEX idx_jobs_skills ON jobs USING GIN (skills);
-CREATE INDEX idx_proposals_job ON proposals(job_id);
+CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
+CREATE INDEX IF NOT EXISTS idx_jobs_skills ON jobs USING GIN (skills);
+CREATE INDEX IF NOT EXISTS idx_jobs_budget ON jobs(budget);
+CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_jobs_filters ON jobs(location, schedule, employment_type, work_style);
+CREATE INDEX IF NOT EXISTS idx_proposals_job ON proposals(job_id);
+-- NOT: idx_jobs_title_unique migrate.mjs içinde eklenir (önce tekilleştirme yapılır)
 
 -- Bonus: reviews (puan + yorum, 10.2)
 CREATE TABLE IF NOT EXISTS reviews (

@@ -4,10 +4,16 @@ import { Pool } from 'pg';
 const url = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:5432/proje08_freelance';
 const pool = new Pool({ connectionString: url });
 
-for (const f of ['db/schema.sql', 'db/seed.sql']) {
-  const sql = fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-  await pool.query(sql);
-  console.log(`applied ${f}`);
-}
+// 1) Şema (varsa dokunmaz, yoksa oluşturur)
+const schema = fs.readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
+await pool.query(schema);
+console.log('applied db/schema.sql');
+
+// 2) Migrasyonlar (mevcut DB'ye yeni kolonları ekler)
+await import('./migrate.mjs');
+
+// 3) Örnek veri (50 ilan) — başlığa göre idempotent upsert
+await import('./seed-jobs.mjs');
+
 await pool.end();
-console.log('done');
+console.log('init done');

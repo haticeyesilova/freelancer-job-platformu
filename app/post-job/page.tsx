@@ -72,6 +72,43 @@ export default function PostJob() {
               <Select mode="tags" placeholder="react, nextjs..." className="w-full" tokenSeparators={[',']} />
             </Form.Item>
           </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Form.Item label={<b>Konum</b>} name="location">
+              <Select
+                className="w-full"
+                placeholder="Konum seçin"
+                options={['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya', 'Remote'].map((v) => ({ value: v, label: v }))}
+              />
+            </Form.Item>
+            <Form.Item label={<b>Çalışma şekli</b>} name="workStyle">
+              <Select
+                className="w-full"
+                placeholder="Seçin"
+                options={['Office', 'Hybrid', 'Remote'].map((v) => ({ value: v, label: v }))}
+              />
+            </Form.Item>
+            <Form.Item label={<b>Çalışma takvimi</b>} name="schedule">
+              <Select
+                className="w-full"
+                placeholder="Seçin"
+                options={['Full-time', 'Part-time', 'Internship', 'Project work', 'Volunteering'].map((v) => ({ value: v, label: v }))}
+              />
+            </Form.Item>
+            <Form.Item label={<b>Çalışma tipi</b>} name="employmentType">
+              <Select
+                className="w-full"
+                placeholder="Seçin"
+                options={['Full day', 'Flexible schedule', 'Shift work', 'Distant work'].map((v) => ({ value: v, label: v }))}
+              />
+            </Form.Item>
+            <Form.Item label={<b>Deneyim seviyesi</b>} name="experience">
+              <Select
+                className="w-full"
+                placeholder="Seçin"
+                options={['Entry', 'Mid', 'Senior', 'Expert'].map((v) => ({ value: v, label: v }))}
+              />
+            </Form.Item>
+          </div>
           <Button type="primary" htmlType="submit" block size="large" loading={submitting} disabled={!isClient} className="!h-12 !rounded-xl !font-bold !shadow-lg">
             ✨ İlanı Yayınla
           </Button>

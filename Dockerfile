@@ -21,6 +21,9 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/next.config.ts ./next.config.ts
+COPY --from=builder /app/scripts ./scripts
+COPY --from=builder /app/db ./db
+RUN chmod +x ./scripts/docker-entrypoint.sh
 USER nextjs
 EXPOSE 3008
-CMD ["npm", "start"]
+ENTRYPOINT ["/bin/sh", "./scripts/docker-entrypoint.sh"]

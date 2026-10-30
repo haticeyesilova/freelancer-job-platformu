@@ -38,6 +38,17 @@ export default function JobDetail() {
           </div>
           <h1 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">{job.title}</h1>
           <p className="mt-1 text-sm text-indigo-100">👤 {job.client_name} · 💬 {job.proposal_count} teklif · 💰 {job.budget} ₺</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[
+              { k: 'location', label: job.location },
+              { k: 'work_style', label: job.work_style },
+              { k: 'schedule', label: job.schedule },
+              { k: 'employment_type', label: job.employment_type },
+              { k: 'experience_level', label: job.experience_level },
+            ].filter((x) => x.label).map((x) => (
+              <span key={x.k} className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/25">{x.label}</span>
+            ))}
+          </div>
         </div>
 
         <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_300px]">
