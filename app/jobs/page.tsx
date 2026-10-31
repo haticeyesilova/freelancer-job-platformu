@@ -1,14 +1,34 @@
 'use client';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Empty, message, Pagination, Select, Spin } from 'antd';
 import {
   Search, MapPin, Clock, SlidersHorizontal, X, Briefcase,
   Building2, Users, Check, RotateCcw, LayoutGrid, List,
+  Code2, Server, Smartphone, Palette, Bot, Cloud, CreditCard, Layers, Video,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import FavoriteButton from '@/components/FavoriteButton';
+import { getProfession } from '@/lib/job-meta';
+import { TURKISH_CITIES, POPULAR_SKILLS } from '@/lib/turkey';
+
+const PROF_ICONS: Record<string, any> = {
+  code: Code2, server: Server, smartphone: Smartphone, palette: Palette,
+  search: Search, bot: Bot, cloud: Cloud, card: CreditCard,
+  layers: Layers, video: Video, briefcase: Briefcase,
+};
+
+function ProfBadge({ title, skills, size = 'md' }: { title: string; skills: string[]; size?: 'md' | 'lg' }) {
+  const p = getProfession(title, skills);
+  const Icon = PROF_ICONS[p.icon] ?? Briefcase;
+  const box = size === 'lg' ? 'h-[52px] w-[52px] rounded-[14px]' : 'h-[46px] w-[46px] rounded-[13px]';
+  return (
+    <span title={p.label} className={`grid ${box} shrink-0 place-items-center bg-gradient-to-br ${p.gradient} text-white shadow-sm`}>
+      <Icon size={size === 'lg' ? 24 : 21} strokeWidth={1.9} />
+    </span>
+  );
+}
 
 const PAGE_SIZE = 12;
 
@@ -83,6 +103,7 @@ function CheckRow({ on, onClick, label, count }: { on: boolean; onClick: () => v
 
 function JobsInner() {
   const sp = useSearchParams();
+  const router = useRouter();
 
   const [data, setData] = useState<JobRow[]>([]);
   const [facets, setFacets] = useState<Facets | null>(null);
@@ -163,6 +184,10 @@ function JobsInner() {
   const employmentOptions = useMemo(() => merge(EMPLOYMENTS, facets?.employment), [facets]);
   const styleOptions = useMemo(() => merge(STYLES, facets?.work_styles), [facets]);
   const levelOptions = useMemo(() => merge(LEVELS, facets?.levels), [facets]);
+  // Konum: 81 il + Remote her zaman listelensin
+  const locationOptions = useMemo(() => merge([...TURKISH_CITIES, 'Remote'], facets?.locations), [facets]);
+  // Yetenekler: popüler liste + verideki fazladan değerler
+  const skillOptions = useMemo(() => merge(POPULAR_SKILLS, facets?.all_skills)?.slice(0, 60), [facets]);
 
   const activeCount =
     skills.length + schedule.length + employment.length + workStyle.length +
@@ -230,8 +255,8 @@ function JobsInner() {
       ))}
 
       <h3 className="mb-2 mt-6 text-[14px] font-bold uppercase tracking-wide text-[#8a90a0]">Konum</h3>
-      <div className="flex flex-wrap gap-1.5">
-        {(facets?.locations ?? []).map((s) => (
+      <div className="flex max-h-56 flex-wrap gap-1.5 overflow-y-auto pr-1">
+        {locationOptions.map((s) => (
           <button key={s} onClick={() => toggle(location, s, setLocation)}
             className={`rounded-full px-3.5 py-[6px] text-[12.5px] font-semibold ring-1 transition ${location.includes(s) ? 'bg-[#191c20] text-white ring-[#191c20]' : 'bg-white text-[#3c4043] ring-[#e2e4ea] hover:ring-[#191c20]'}`}>
             {s}
@@ -241,7 +266,7 @@ function JobsInner() {
 
       <h3 className="mb-1 mt-6 text-[14px] font-bold uppercase tracking-wide text-[#8a90a0]">Yetenekler</h3>
       <div className="flex flex-wrap gap-1.5">
-        {(facets?.all_skills ?? []).slice(0, 24).map((s) => (
+        {skillOptions.map((s) => (
           <button key={s} onClick={() => toggle(skills, s, setSkills)}
             className={`rounded-full px-3 py-[6px] text-[12px] font-semibold ring-1 transition ${skills.includes(s) ? 'bg-[#191c20] text-white ring-[#191c20]' : 'bg-white text-[#3c4043] ring-[#e2e4ea] hover:ring-[#191c20]'}`}>
             #{s}
@@ -297,7 +322,8 @@ function JobsInner() {
   const jobCard = (job: JobRow, idx: number) => {
     return (
       <article key={job.id}
-        className="group flex flex-col rounded-[1.4rem] border border-[#e9e7ee] bg-white p-5 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[#d6d3e4] hover:shadow-[0_20px_40px_-18px_rgba(15,23,42,0.28)]">
+        onClick={() => router.push(`/jobs/${job.id}`)}
+        className="group flex cursor-pointer flex-col rounded-[1.4rem] border border-[#e9e7ee] bg-white p-5 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[#d6d3e4] hover:shadow-[0_20px_40px_-18px_rgba(15,23,42,0.28)]">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[23px] font-extrabold leading-none tracking-tight text-[#191c20]">
@@ -308,9 +334,7 @@ function JobsInner() {
               {job.status === 'open' ? 'Açık' : job.status === 'assigned' ? 'Atandı' : 'Kapalı'}
             </span>
           </div>
-          <span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-[13px] bg-gradient-to-br from-[#7b8cf0] to-[#5b5bd6] text-[15px] font-black text-white shadow-sm">
-            {initials(job.client_name)}
-          </span>
+          <ProfBadge title={job.title} skills={job.skills} />
         </div>
 
         <Link href={`/jobs/${job.id}`} className="mt-4 block">
@@ -318,6 +342,10 @@ function JobsInner() {
             {job.title}
           </h3>
         </Link>
+        {/* Uygun meslek */}
+        <p className="mt-1.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#f0eef7] px-2.5 py-1 text-[11.5px] font-bold text-[#5b5bd6]">
+          <Briefcase size={12} strokeWidth={2} /> {getProfession(job.title, job.skills).label}
+        </p>
         <p className="mt-1.5 flex items-center gap-1.5 text-[13.5px] text-[#5a6170]">
           <Building2 size={14} strokeWidth={1.9} /> {job.client_name}
         </p>
@@ -330,7 +358,7 @@ function JobsInner() {
 
         <div className="mt-4 flex flex-wrap gap-1.5">
           {job.skills.slice(0, 4).map((s) => (
-            <button key={s} onClick={() => toggle(skills, s, setSkills)}
+            <button key={s} onClick={(e) => { e.stopPropagation(); toggle(skills, s, setSkills); }}
               className={`rounded-md px-2 py-[3px] text-[11.5px] font-semibold transition ${skills.includes(s) ? 'bg-[#191c20] text-white' : 'bg-[#f0eef7] text-[#5b5bd6] hover:bg-[#e3e0f5]'}`}>
               #{s}
             </button>
@@ -358,12 +386,10 @@ function JobsInner() {
     return (
       <Link key={job.id} href={`/jobs/${job.id}`}
         className="flex flex-col gap-3 rounded-[1.2rem] border border-[#e9e7ee] bg-white p-4 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06)] transition hover:border-[#d6d3e4] hover:shadow-md sm:flex-row sm:items-center">
-        <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-[14px] bg-gradient-to-br from-[#7b8cf0] to-[#5b5bd6] text-[16px] font-black text-white">
-          {initials(job.client_name)}
-        </span>
+        <ProfBadge title={job.title} skills={job.skills} size="lg" />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-[15.5px] font-bold text-[#191c20]">{job.title}</h3>
-          <p className="mt-0.5 text-[13px] text-[#5a6170]">{job.client_name} · {job.location} · {job.work_style}</p>
+          <p className="mt-0.5 text-[13px] font-semibold text-[#5b5bd6]">{getProfession(job.title, job.skills).label} <span className="font-normal text-[#5a6170]">· {job.client_name} · {job.location} · {job.work_style}</span></p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           {job.skills.slice(0, 3).map((s) => (

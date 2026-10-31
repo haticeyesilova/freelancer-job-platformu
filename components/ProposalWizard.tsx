@@ -119,7 +119,7 @@ export default function ProposalWizard({ jobId, budget, open, onClose, onDone }:
             rows={6}
             value={cover}
             onChange={(e) => { setCover(e.target.value); setError(null); }}
-            placeholder="Neden siz? (en az 50 karakter)"
+            placeholder="Neden siz? (en az 20 karakter)"
             showCount
             maxLength={2000}
           />

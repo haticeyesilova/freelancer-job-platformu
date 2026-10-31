@@ -3,7 +3,14 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Search, Code2, PenTool, Megaphone, Languages, Clapperboard, Bot, Music, Briefcase, MessagesSquare, Star } from 'lucide-react';
+import { Search, Code2, PenTool, Megaphone, Languages, Clapperboard, Bot, Music, Briefcase, MessagesSquare, Star, Server, Smartphone, Palette, Cloud, CreditCard, Layers, Video } from 'lucide-react';
+import { getProfession } from '@/lib/job-meta';
+
+const PROF_ICONS: Record<string, any> = {
+  code: Code2, server: Server, smartphone: Smartphone, palette: Palette,
+  search: Search, bot: Bot, cloud: Cloud, card: CreditCard,
+  layers: Layers, video: Video, briefcase: Briefcase,
+};
 
 const CATS = [
   { label: 'Programming & Tech', icon: Code2, q: 'react' },
@@ -51,8 +58,8 @@ export default function Home() {
         {Object.entries(PEOPLE).map(([k, p]) => (
           <div key={k} className={`absolute ${p.pos} overflow-hidden rounded-xl shadow-xl`}
             style={{ background: p.bg, height: 150 }}>
-            <div className="flex h-full items-center justify-center text-5xl font-black text-white/40">
-              {p.name[0]}
+            <div className="flex h-full items-start justify-center pt-7 text-white/85">
+              <MessagesSquare size={44} strokeWidth={1.4} />
             </div>
             <div className="absolute bottom-1.5 left-2 text-left">
               <p className="text-[13px] font-bold leading-none">{p.name}</p>
@@ -110,11 +117,15 @@ export default function Home() {
           </Link>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {gigs.map((g) => (
+          {gigs.map((g) => {
+            const prof = getProfession(g.title, g.skills);
+            const Icon = PROF_ICONS[prof.icon] ?? Briefcase;
+            return (
             <Link key={g.id} href={`/jobs/${g.id}`}
               className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-              <div className="flex h-36 items-center justify-center bg-gradient-to-br from-[#0e3b22] to-[#1DBF73] text-5xl font-black text-white/50">
-                {g.title[0]}
+              <div className={`flex h-36 flex-col items-center justify-center gap-2 bg-gradient-to-br ${prof.gradient} text-white`}>
+                <Icon size={40} strokeWidth={1.5} />
+                <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold ring-1 ring-white/30">{prof.label}</span>
               </div>
               <div className="p-4">
                 <p className="text-xs font-semibold text-[#62646a]">{g.client_name} · <span className="inline-flex items-center gap-1 text-[#222325]"><Star size={12} className="fill-amber-400 text-amber-400" /> Yeni</span></p>
@@ -130,7 +141,8 @@ export default function Home() {
                 </div>
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
       </section>
 

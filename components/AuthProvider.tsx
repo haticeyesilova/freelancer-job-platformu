@@ -2,6 +2,7 @@
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useState,
 } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button, Form, Input, Modal, Radio, Tabs, message } from 'antd';
 import type { SessionUser } from '@/lib/client-session';
 
@@ -24,6 +25,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [authOpen, setAuthOpen] = useState(false);
@@ -76,9 +78,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(json.user);
       setAuthOpen(false); setLoginReason('');
       message.success('Hesap oluşturuldu. Hoş geldin!');
+      // Role göre yönlendir: freelancer → iş arama, işveren → ilan verme
+      router.push(json.user?.role === 'client' ? '/post-job' : '/jobs');
       return true;
     } finally { setBusy(false); }
-  }, []);
+  }, [router]);
 
   const logout = useCallback(async () => {
     await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
@@ -146,6 +150,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           items={[{ key: 'login', label: 'Giriş' }, { key: 'register', label: 'Kayıt ol' }]} />
         {mode === 'login' ? (
           <Form layout="vertical" onFinish={(v) => login(v.email, v.password)}>
+            <p className="mb-3 rounded-xl bg-slate-50 px-3 py-2 text-[12.5px] leading-relaxed text-slate-500 ring-1 ring-slate-200">
+              Demo hesap: <b>elif@test.com</b> — ilk girişte yazdığın şifre (en az 6 karakter) hesabına tanımlanır.
+            </p>
             <Form.Item label="E-posta" name="email" rules={[{ required: true, type: 'email', message: 'Geçerli e-posta girin' }]}>
               <Input placeholder="ornek@mail.com" size="large" />
             </Form.Item>

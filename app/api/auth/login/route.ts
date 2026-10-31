@@ -17,14 +17,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Bu e-postayla kayıt bulunamadı.' }, { status: 401 });
   }
   const row = res.rows[0];
-  const ok = row.password_hash
-    ? await bcrypt.compare(String(password), row.password_hash)
-    : false;
-  if (!ok) {
-    return NextResponse.json(
-      { error: 'Şifre hatalı. (Eski demo hesabıysa önce yeni hesap oluşturun.)' },
-      { status: 401 }
-    );
+  // Eski demo hesapların password_hash'i yok: ilk girişte verilen şifreyi kaydet (hesap sahiplenme).
+  if (!row.password_hash) {
+    if (String(password).length < 6) {
+      return NextResponse.json({ error: 'Şifre en az 6 karakter olmalı.' }, { status: 400 });
+    }
+    const fresh = await bcrypt.hash(String(password), 10);
+    await db.query('UPDATE users SET password_hash = $1 WHERE id = $2', [fresh, row.id]);
+  } else {
+    const ok = await bcrypt.compare(String(password), row.password_hash);
+    if (!ok) {
+      return NextResponse.json({ error: 'Şifre hatalı.' }, { status: 401 });
+    }
   }
   const { password_hash: _ph, ...user } = row;
   const out = NextResponse.json({ user });

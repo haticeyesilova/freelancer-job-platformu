@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Spin, message, Alert } from 'antd';
 import Link from 'next/link';
@@ -7,6 +7,8 @@ import ProposalWizard from '@/components/ProposalWizard';
 import { StatusPill } from '@/components/JobTable';
 import { useAuth } from '@/components/AuthProvider';
 import FavoriteButton from '@/components/FavoriteButton';
+import { getProfession, toBullets, skillInfo } from '@/lib/job-meta';
+import { Briefcase, ClipboardList, ListChecks, Wrench } from 'lucide-react';
 
 export default function JobDetail() {
   const params = useParams<{ id: string }>();
@@ -15,6 +17,7 @@ export default function JobDetail() {
   const [wizard, setWizard] = useState(false);
   const [myProposal, setMyProposal] = useState<any>(null);
   const { user, requireLogin } = useAuth();
+  const pendingOffer = useRef(false);
 
   const mySkills: string[] = user?.skills ?? [];
 
@@ -39,17 +42,33 @@ export default function JobDetail() {
   }, [user, id, wizard]);
 
   if (!job) return <div className="grid place-items-center py-20"><Spin size="large" /></div>;
+  const prof = getProfession(job.title ?? '', job.skills ?? []);
+  const bullets = toBullets(job.description ?? '');
   const match = job.skills?.length ? Math.round((job.skills.filter((s: string) => mySkills.includes(s)).length / job.skills.length) * 100) : 0;
   const isOwner = user && job.client_id === user.id;
   const canPropose = job.status === 'open' && !!user && !isOwner && !myProposal;
 
   const openWizard = () => {
-    if (!requireLogin('Teklif vermek için giriş yapmalısın.')) return;
+    if (!user) {
+      pendingOffer.current = true;
+      requireLogin('Teklif vermek için giriş yapmalısın. Giriş yaptıktan sonra teklif ekranı açılacak.');
+      return;
+    }
     if (isOwner) return message.info('Bu ilan size ait, kendi ilanınıza teklif veremezsiniz.');
     if (myProposal) return message.info('Bu iş için zaten teklif verdiniz.');
     if (job.status !== 'open') return message.info('Bu ilan tekliflere kapalı.');
     setWizard(true);
   };
+
+  // Giriş tamamlanınca yarım kalan "Teklif ver" isteğini devam ettir
+  useEffect(() => {
+    if (user && pendingOffer.current && job) {
+      pendingOffer.current = false;
+      if (job.client_id === user.id || myProposal || job.status !== 'open') return;
+      setWizard(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   return (
     <div className="space-y-5">
@@ -64,7 +83,10 @@ export default function JobDetail() {
             {job.status === 'closed' && <span className="rounded-full bg-emerald-400/90 px-3 py-1 text-xs font-bold text-emerald-950">✅ Ödeme serbest</span>}
           </div>
           <h1 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">{job.title}</h1>
-          <p className="mt-1 text-sm text-indigo-100">👤 {job.client_name} · 💬 {job.proposal_count} teklif · 💰 {job.budget} ₺</p>
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold ring-1 ring-white/25">
+            <Briefcase size={13} /> {prof.label} aranıyor
+          </p>
+          <p className="mt-2 text-sm text-indigo-100">👤 {job.client_name} · 💬 {job.proposal_count} teklif · 💰 {job.budget} ₺</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {[
               { k: 'location', label: job.location },
@@ -98,13 +120,28 @@ export default function JobDetail() {
                 description="Teklifiniz “Tekliflerim” sayfasında bekliyor."
               />
             )}
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Açıklama</h3>
+            <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-400"><ClipboardList size={15} /> İş tanımı</h3>
             <p className="mt-2 leading-relaxed text-slate-700">{job.description}</p>
-            <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Aranan yetenekler</h3>
+
+            {bullets.length > 0 && (
+              <>
+                <h3 className="mt-6 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-400"><ListChecks size={15} /> Sorumluluklar</h3>
+                <ul className="mt-2 space-y-1.5">
+                  {bullets.map((b, i) => (
+                    <li key={i} className="flex gap-2 text-[14px] leading-relaxed text-slate-700">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1DBF73]" />{b}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            <h3 className="mt-6 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-400"><Wrench size={15} /> Aranan beceriler</h3>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {(job.skills ?? []).map((s: string) => (
-                <span key={s} className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${mySkills.includes(s) ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-slate-100 text-slate-600'}`}>
+                <span key={s} title={skillInfo(s)} className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${mySkills.includes(s) ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-slate-100 text-slate-600'}`}>
                   {mySkills.includes(s) ? '✓ ' : '# '}{s}
+                  <span className="block text-[11px] font-normal opacity-70">{skillInfo(s)}</span>
                 </span>
               ))}
             </div>

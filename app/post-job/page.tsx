@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Form, Input, InputNumber, Select, Button, message, Alert } from 'antd';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
+import { TURKISH_CITIES, POPULAR_SKILLS } from '@/lib/turkey';
 
 export default function PostJob() {
   const router = useRouter();
@@ -58,14 +59,16 @@ export default function PostJob() {
             <Form.Item label={<b>Bütçe ($)</b>} name="budget" rules={[{ required: true, message: 'Bütçe zorunlu' }, { type: 'number', min: 1, message: 'Bütçe 0’dan büyük olmalı' }]}>
               <InputNumber min={1} className="!w-full !rounded-xl" placeholder="5000" />
             </Form.Item>
-            <Form.Item label={<b>Yetenekler</b>} name="skills">
-              <Select mode="tags" placeholder="react, nextjs..." className="w-full" tokenSeparators={[',']} />
+            <Form.Item label={<b>Yetenekler</b>} name="skills" rules={[{ required: true, message: 'En az bir yetenek seçin' }]}>
+              <Select mode="tags" placeholder="Yetenek seçin veya yazın..." className="w-full"
+                tokenSeparators={[',']}
+                options={POPULAR_SKILLS.map((s) => ({ value: s, label: s }))} />
             </Form.Item>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Form.Item label={<b>Konum</b>} name="location">
-              <Select className="w-full" placeholder="Konum seçin"
-                options={['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya', 'Remote'].map((v) => ({ value: v, label: v }))} />
+            <Form.Item label={<b>Konum</b>} name="location" rules={[{ required: true, message: 'Konum seçin' }]}>
+              <Select className="w-full" placeholder="Konum seçin" showSearch
+                options={[...TURKISH_CITIES, 'Remote'].map((v) => ({ value: v, label: v }))} />
             </Form.Item>
             <Form.Item label={<b>Çalışma şekli</b>} name="workStyle">
               <Select className="w-full" placeholder="Seçin" options={['Office', 'Hybrid', 'Remote'].map((v) => ({ value: v, label: v }))} />
