@@ -10,6 +10,29 @@ export type DemoUser = {
 };
 
 export const SESSION_COOKIE = 'fh_session';
+export const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
+
+/** Oturum çerezini tüm auth route'larında aynı ayarlarla üretir. */
+export function sessionCookieOptions(secure = process.env.NODE_ENV === 'production') {
+  return {
+    name: SESSION_COOKIE,
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure,
+    path: '/',
+    maxAge: SESSION_MAX_AGE,
+  };
+}
+
+/**
+ * İstek gerçekten HTTPS üzerinden mi geldi? Coolify/Cloudflare gibi ters
+ * proxy'lerde NODE_ENV=production olsa bile domain http ile açılabilir;
+ * bu durumda secure çerez tarayıcıda saklanmaz ve giriş "yapılmamış" görünür.
+ */
+export function isSecureRequest(req: NextRequest): boolean {
+  const forwarded = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+  return forwarded === 'https' || req.nextUrl.protocol === 'https:';
+}
 
 /** Cookie'deki kullanıcı id'sini okur (imzasız demo oturumu). */
 export function getSessionUserId(req: NextRequest): number | null {

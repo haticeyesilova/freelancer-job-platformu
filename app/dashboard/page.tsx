@@ -6,7 +6,7 @@ import { StatusPill } from '@/components/JobTable';
 import { useAuth } from '@/components/AuthProvider';
 
 export default function Dashboard() {
-  const { user, requireLogin, setAuthOpen } = useAuth();
+  const { user, requireLogin } = useAuth();
   const [stats, setStats] = useState({ openJobs: 0, totalProposals: 0, assignedJobs: 0, lockedBudget: '0' });
   const [recent, setRecent] = useState<any[]>([]);
   const [mine, setMine] = useState<any[]>([]);
@@ -42,7 +42,7 @@ export default function Dashboard() {
         <p className="mt-1 text-sm text-[#62646a]">İşveren ve freelancer panelleri girişten sonra burada.</p>
         <Button type="primary" size="large" className="mt-5 !font-bold"
           style={{ background: '#1DBF73', borderColor: '#1DBF73' }}
-          onClick={() => { requireLogin('Panele erişmek için giriş yapmalısın.'); setAuthOpen(true); }}>
+          onClick={() => requireLogin('Panele erişmek için giriş yapmalısın.')}>
           Giriş yap / Kayıt ol
         </Button>
       </div>

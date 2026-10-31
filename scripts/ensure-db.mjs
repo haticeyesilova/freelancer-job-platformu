@@ -6,6 +6,7 @@
  */
 import { Pool } from 'pg';
 import fs from 'node:fs';
+import bcrypt from 'bcryptjs';
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -16,6 +17,26 @@ if (!url) {
 const pool = new Pool({ connectionString: url });
 
 const MIGRATIONS = [
+  // E-posta + şifre ile giriş (eski DB'lerde bu kolon yoktu)
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS rating NUMERIC(2,1) NOT NULL DEFAULT 0`,
+  // Favoriler (giriş yapan kullanıcı -> iş)
+  `CREATE TABLE IF NOT EXISTS favorites (
+     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     job_id     INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     PRIMARY KEY (user_id, job_id)
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites(user_id, created_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS reviews (
+     id          SERIAL PRIMARY KEY,
+     job_id      INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+     reviewer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     reviewee_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     stars       INTEGER NOT NULL CHECK (stars >= 1 AND stars <= 5),
+     comment     TEXT NOT NULL DEFAULT '',
+     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+   )`,
   `ALTER TABLE jobs ADD COLUMN IF NOT EXISTS location VARCHAR(120) NOT NULL DEFAULT 'Remote'`,
   `ALTER TABLE jobs ADD COLUMN IF NOT EXISTS schedule VARCHAR(40) NOT NULL DEFAULT 'Full-time'`,
   `ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employment_type VARCHAR(40) NOT NULL DEFAULT 'Full day'`,
@@ -27,6 +48,9 @@ const MIGRATIONS = [
   `CREATE INDEX IF NOT EXISTS idx_reviews_job ON reviews(job_id)`,
   `DELETE FROM jobs a USING jobs b WHERE a.id > b.id AND a.title = b.title`,
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_jobs_title_unique ON jobs(title)`,
+  // Ön yazı minimum uzunluk 50 -> 20
+  `ALTER TABLE proposals DROP CONSTRAINT IF EXISTS proposals_cover_letter_check`,
+  `ALTER TABLE proposals ADD CONSTRAINT proposals_cover_letter_check CHECK (char_length(cover_letter) >= 20)`,
 ];
 
 async function waitForDb(attempts = 15) {
@@ -65,13 +89,17 @@ async function main() {
     console.error('[ensure-db] şema hatası:', e.message);
   }
 
-  // 2) Migrasyonlar
-  try {
-    for (const sql of MIGRATIONS) await pool.query(sql);
-    console.log(`[ensure-db] migrasyonlar uygulandı (${MIGRATIONS.length}).`);
-  } catch (e) {
-    console.error('[ensure-db] migrasyon hatası:', e.message);
+  // 2) Migrasyonlar — her biri bağımsız; biri hata verse diğerleri devam eder
+  let applied = 0;
+  for (const sql of MIGRATIONS) {
+    try {
+      await pool.query(sql);
+      applied++;
+    } catch (e) {
+      console.error('[ensure-db] migrasyon hatası:', e.message);
+    }
   }
+  console.log(`[ensure-db] migrasyonlar uygulandı (${applied}/${MIGRATIONS.length}).`);
 
   // 2) Seed — yalnızca ilan tablosu eksikse
   try {
@@ -157,6 +185,18 @@ async function main() {
     }
   } catch (e) {
     console.error('[ensure-db] seed hatası:', e.message);
+  }
+
+  // 3) Demo hesapların şifresi: 123456 (yalnızca şifresi olmayanlar)
+  try {
+    const hash = await bcrypt.hash('123456', 10);
+    const r = await pool.query(
+      `UPDATE users SET password_hash = $1 WHERE password_hash IS NULL OR password_hash = ''`,
+      [hash]
+    );
+    if (r.rowCount) console.log(`[ensure-db] demo şifreleri tanımlandı (${r.rowCount} hesap).`);
+  } catch (e) {
+    console.error('[ensure-db] şifre seed hatası:', e.message);
   }
 
   await pool.end();

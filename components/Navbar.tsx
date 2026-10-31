@@ -21,7 +21,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const { user, logout, setAuthOpen } = useAuth();
+  const { user, logout, openAuth } = useAuth();
 
   const accountMenu = user && (
     <Dropdown
@@ -84,11 +84,11 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <button onClick={() => setAuthOpen(true)} className="transition hover:text-[#1DBF73]">
+              <button onClick={() => openAuth({ mode: 'login' })} className="transition hover:text-[#1DBF73]">
                 Sign in
               </button>
               <button
-                onClick={() => setAuthOpen(true)}
+                onClick={() => openAuth({ mode: 'register', role: 'freelancer' })}
                 className="rounded-md border border-[#1DBF73] px-5 py-2 font-bold text-[#1DBF73] transition hover:bg-[#1DBF73] hover:text-white"
               >
                 Join
@@ -111,7 +111,7 @@ export default function Navbar() {
             {user ? (
               <button onClick={() => { logout(); setOpen(false); }} className="rounded-lg px-3 py-2.5 text-left text-red-600">Çıkış yap ({user.name})</button>
             ) : (
-              <button onClick={() => { setAuthOpen(true); setOpen(false); }} className="mt-1 rounded-md border border-[#1DBF73] px-4 py-2.5 font-bold text-[#1DBF73]">Sign in / Join</button>
+              <button onClick={() => { openAuth({ mode: 'login' }); setOpen(false); }} className="mt-1 rounded-md border border-[#1DBF73] px-4 py-2.5 font-bold text-[#1DBF73]">Sign in / Join</button>
             )}
           </div>
         </div>
