@@ -44,18 +44,18 @@ const STATUSES = [
   { v: 'all', l: 'All' },
 ];
 const SORTS = [
-  { v: 'newest', l: 'En yeni' },
-  { v: 'oldest', l: 'En eski' },
-  { v: 'budget_desc', l: 'Bütçe (yüksek → düşük)' },
-  { v: 'budget_asc', l: 'Bütçe (düşük → yüksek)' },
-  { v: 'proposals', l: 'En çok teklif' },
+  { value: 'newest', label: 'En yeni' },
+  { value: 'oldest', label: 'En eski' },
+  { value: 'budget_desc', label: 'Bütçe (yüksek → düşük)' },
+  { value: 'budget_asc', label: 'Bütçe (düşük → yüksek)' },
+  { value: 'proposals', label: 'En çok teklif' },
 ];
 
 const BUDGET_MAX = 40000;
 
 type JobRow = {
   id: number; title: string; budget: string; skills: string[];
-  status: string; client_name: string; proposal_count: number; created_at: string;
+  status: string; client_id?: number; client_name: string; proposal_count: number; created_at: string;
   location: string; schedule: string; employment_type: string;
   work_style: string; experience_level: string;
 };
@@ -151,7 +151,8 @@ function JobsInner() {
   const [location, setLocation] = useState<string[]>([]);
   const [level, setLevel] = useState<string[]>([]);
   const [status, setStatus] = useState(sp.get('status') ?? 'open');
-  const [sort, setSort] = useState('newest');
+  const [mine, setMine] = useState(sp.get('mine') === '1');
+  const [sort, setSort] = useState(sp.get('sort') ?? 'newest');
   const [minBudget, setMinBudget] = useState(0);
   const [maxBudget, setMaxBudget] = useState(BUDGET_MAX);
 
@@ -191,6 +192,7 @@ function JobsInner() {
       if (status !== 'open') qs.set('status', status);
       if (search) qs.set('search', search);
       if (sort !== 'newest') qs.set('sort', sort);
+      if (mine) qs.set('mine', '1');
       qs.set('page', String(p));
       qs.set('limit', String(PAGE_SIZE));
 
@@ -206,7 +208,7 @@ function JobsInner() {
     } finally {
       if (myId === reqId.current) setLoading(false);
     }
-  }, [category, skills, schedule, employment, workStyle, location, level, minBudget, maxBudget, status, search, sort]);
+  }, [category, skills, schedule, employment, workStyle, location, level, minBudget, maxBudget, status, search, sort, mine]);
 
   // Filtre değiştiğinde ilk sayfaya dön ve yeniden yükle
   useEffect(() => { load(1); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [load]);
@@ -236,11 +238,14 @@ function JobsInner() {
     setCategory(slug);
     const qs = new URLSearchParams();
     if (slug) qs.set('category', slug);
+    if (mine) qs.set('mine', '1');
+    if (status !== 'open') qs.set('status', status);
+    if (sort !== 'newest') qs.set('sort', sort);
     router.replace(qs.toString() ? `/jobs?${qs.toString()}` : '/jobs', { scroll: false });
   };
 
   const activeCount =
-    (category ? 1 : 0) +
+    (category ? 1 : 0) + (mine ? 1 : 0) +
     skills.length + schedule.length + employment.length + workStyle.length +
     location.length + level.length +
     (status !== 'open' ? 1 : 0) + (search ? 1 : 0) +
@@ -249,15 +254,20 @@ function JobsInner() {
   const resetAll = () => {
     setSearchInput(''); setSearch(''); setSkills([]);
     setSchedule([]); setEmployment([]); setWorkStyle([]); setLocation([]); setLevel([]);
-    setStatus('open'); setSort('newest');
+    setStatus('open'); setSort('newest'); setMine(false);
     setMinBudget(0); setMaxBudget(BUDGET_MAX);
     setCategory('');
-    if (category || urlCategory) router.replace('/jobs', { scroll: false });
+    if (category || urlCategory || sp.get('mine') || sp.get('status') || sp.get('sort')) {
+      router.replace('/jobs', { scroll: false });
+    }
   };
 
   /* ---------- aktif filtre etiketleri ---------- */
   const chips = useMemo(() => {
     const out: { key: string; label: string; onRemove: () => void }[] = [];
+    if (mine) {
+      out.push({ key: 'mine', label: 'İlanlarım', onRemove: () => setMine(false) });
+    }
     if (activeCategory) {
       out.push({ key: 'category', label: activeCategory.label, onRemove: () => selectCategory('') });
     }
@@ -276,7 +286,7 @@ function JobsInner() {
       });
     }
     return out;
-  }, [activeCategory, search, skills, schedule, employment, workStyle, location, level, minBudget, maxBudget]);
+  }, [activeCategory, search, skills, schedule, employment, workStyle, location, level, minBudget, maxBudget, mine]);
 
   /* ---------- filtre paneli ---------- */
   const filtersEl = (
