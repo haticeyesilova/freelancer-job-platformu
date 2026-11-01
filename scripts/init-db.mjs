@@ -15,5 +15,8 @@ await import('./migrate.mjs');
 // 3) Örnek veri (50 ilan) — başlığa göre idempotent upsert
 await import('./seed-jobs.mjs');
 
+// 4) Test kullanıcılarına örnek profiller
+await import('./seed-profiles.mjs');
+
 await pool.end();
 console.log('init done');

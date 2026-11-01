@@ -89,7 +89,10 @@ export default function JobDetail() {
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold ring-1 ring-white/25">
             <Briefcase size={13} /> {prof.label} aranıyor
           </p>
-          <p className="mt-2 text-sm text-indigo-100">👤 {job.client_name} · 💬 {job.proposal_count} teklif · 💰 {job.budget} ₺</p>
+          <p className="mt-2 text-sm text-indigo-100">
+            👤 <Link href={`/profile/${job.client_id}`} className="font-semibold underline-offset-2 hover:underline">{job.client_name}</Link>
+            {' · '}💬 {job.proposal_count} teklif · 💰 {job.budget} ₺
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {[
               { k: 'location', label: job.location },

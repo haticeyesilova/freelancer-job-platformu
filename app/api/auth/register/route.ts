@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { db } from '@/lib/db';
 import { sessionCookieOptions, isSecureRequest } from '@/lib/auth';
+import { PROFILE_COLUMNS, toProfileData } from '@/lib/profile';
 
 export async function POST(req: NextRequest) {
   try {
@@ -43,12 +44,13 @@ export async function POST(req: NextRequest) {
     }
 
     const hash = await bcrypt.hash(rawPassword, 10);
+    const headline = cleanRole === 'client' ? 'Proje sahibi' : 'Freelance Uzman';
     const res = await db.query(
-      `INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4)
-       RETURNING id, name, email, role, skills`,
-      [cleanName, cleanEmail, hash, cleanRole]
+      `INSERT INTO users (name, email, password_hash, role, headline) VALUES ($1, $2, $3, $4, $5)
+       RETURNING ${PROFILE_COLUMNS}`,
+      [cleanName, cleanEmail, hash, cleanRole, headline]
     );
-    const user = res.rows[0];
+    const user = toProfileData(res.rows[0]);
     const out = NextResponse.json({ user }, { status: 201 });
     out.cookies.set({ ...sessionCookieOptions(isSecureRequest(req)), value: String(user.id) });
     return out;

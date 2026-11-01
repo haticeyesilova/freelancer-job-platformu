@@ -10,6 +10,7 @@
     "db:init": "node scripts/init-db.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "node scripts/seed-jobs.mjs",
+    "db:profiles": "node scripts/seed-profiles.mjs",
     "db:passwords": "node scripts/seed-passwords.mjs"
   },
   "dependencies": {

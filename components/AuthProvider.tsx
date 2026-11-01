@@ -149,9 +149,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       setUser(json.user);
       closeAuth();
-      message.success('Hesap oluşturuldu. Hoş geldin!');
-      // Role göre yönlendir: işveren → ilan verme, freelancer → iş arama
-      const target = json.user?.role === 'client' ? '/post-job' : '/jobs';
+      message.success('Hesap oluşturuldu. Hoş geldin! Profilini düzenleyebilirsin.');
+      // Yeni kullanıcı önce kendi profilini kurgular.
+      const target = '/profile';
       if (pathname !== target) router.push(target);
       router.refresh();
       return true;

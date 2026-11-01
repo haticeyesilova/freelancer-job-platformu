@@ -20,6 +20,8 @@ export default function Navbar() {
           { key: 'name', label: <span className="font-bold">{user.name}</span>, disabled: true },
           { key: 'role', label: user.role === 'client' ? 'İşveren hesabı' : 'Freelancer hesabı', disabled: true },
           { type: 'divider' },
+          { key: 'profile', icon: <UserIcon size={14} />, label: 'Profilim', onClick: () => router.push('/profile') },
+          { key: 'public-profile', label: 'Herkese açık profilim', onClick: () => router.push(`/profile/${user.id}`) },
           { key: 'dash', label: 'Panelim', onClick: () => router.push('/dashboard') },
           { key: 'fav', label: 'Favorilerim', onClick: () => router.push('/favorites') },
           { type: 'divider' },
@@ -104,6 +106,7 @@ export default function Navbar() {
               </Link>
             ))}
             <Link href="/dashboard" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-slate-50">Panelim</Link>
+            <Link href="/profile" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-slate-50">Profilim</Link>
             <Link href="/post-job" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-slate-50">Become a Seller</Link>
             {user ? (
               <button onClick={() => { logout(); setOpen(false); }} className="rounded-lg px-3 py-2.5 text-left text-red-600">Çıkış yap ({user.name})</button>

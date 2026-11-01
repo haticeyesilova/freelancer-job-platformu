@@ -1,13 +1,8 @@
 import { NextRequest } from 'next/server';
 import { db } from './db';
+import { PROFILE_COLUMNS, toProfileData, type ProfileData } from './profile';
 
-export type DemoUser = {
-  id: number;
-  name: string;
-  email: string;
-  role: 'client' | 'freelancer';
-  skills: string[];
-};
+export type DemoUser = ProfileData;
 
 export const SESSION_COOKIE = 'fh_session';
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
@@ -34,14 +29,19 @@ export function isSecureRequest(req: NextRequest): boolean {
   return forwarded === 'https' || req.nextUrl.protocol === 'https:';
 }
 
+/** Yalnızca httpOnly oturum çerezindeki kullanıcı id'sini okur. */
+export function getCookieUserId(req: NextRequest): number | null {
+  const cookie = req.cookies.get(SESSION_COOKIE)?.value;
+  if (!cookie) return null;
+  const id = Number(cookie);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
 /** Cookie'deki kullanıcı id'sini okur (imzasız demo oturumu). */
 export function getSessionUserId(req: NextRequest): number | null {
   // 1) httpOnly cookie (gerçek giriş)
-  const cookie = req.cookies.get(SESSION_COOKIE)?.value;
-  if (cookie) {
-    const id = Number(cookie);
-    if (Number.isInteger(id) && id > 0) return id;
-  }
+  const cookieId = getCookieUserId(req);
+  if (cookieId) return cookieId;
   // 2) Geriye uyumluluk: eski demo header
   const raw = req.headers.get('x-user-id') ?? req.nextUrl.searchParams.get('userId');
   const id = Number(raw);
@@ -52,9 +52,9 @@ export function getSessionUserId(req: NextRequest): number | null {
 export async function getUser(req: NextRequest): Promise<DemoUser | null> {
   const id = getSessionUserId(req);
   if (!id) return null;
-  const res = await db.query('SELECT id, name, email, role, skills FROM users WHERE id = $1', [id]);
+  const res = await db.query(`SELECT ${PROFILE_COLUMNS} FROM users WHERE id = $1`, [id]);
   if (res.rowCount === 0) return null;
-  return res.rows[0] as DemoUser;
+  return toProfileData(res.rows[0]);
 }
 
 export function requireRole(user: DemoUser | null, role: 'client' | 'freelancer') {

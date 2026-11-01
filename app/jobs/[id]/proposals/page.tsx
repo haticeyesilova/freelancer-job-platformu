@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Avatar, Tag, Button, App, Empty, Spin } from 'antd';
 import { useAuth } from '@/components/AuthProvider';
@@ -58,7 +59,12 @@ export default function IncomingProposals() {
               <div className="flex items-start gap-3">
                 <Avatar size={44} className="!bg-gradient-to-br !from-indigo-500 !to-violet-500 !font-black">{r.freelancer_name?.[0]}</Avatar>
                 <div>
-                  <p className="font-bold">{r.freelancer_name} <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-bold ring-1 ${pill[r.status]}`}>{r.status}</span></p>
+                  <p className="font-bold">
+                    <Link href={`/profile/${r.freelancer_id}`} className="hover:text-[#1DBF73] hover:underline">
+                      {r.freelancer_name}
+                    </Link>{' '}
+                    <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-bold ring-1 ${pill[r.status]}`}>{r.status}</span>
+                  </p>
                   <p className="mt-0.5 line-clamp-2 max-w-xl text-sm text-slate-500">{r.cover_letter}</p>
                   <p className="mt-1 text-sm font-extrabold text-emerald-600">{r.price} ₺</p>
                 </div>

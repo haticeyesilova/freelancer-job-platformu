@@ -108,7 +108,18 @@ export default function Dashboard() {
             + Yeni ilan ver
           </Link>
         )}
+        <Link href="/profile" className="rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50">
+          Profilimi düzenle
+        </Link>
       </div>
+      {!user.headline && !user.bio && (
+        <Link href="/profile" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 transition hover:bg-emerald-100">
+          <span className="text-sm font-semibold text-emerald-900">
+            👋 Profilin henüz boş. Ön yazı ve yetkinlik ekleyerek işverenlere kendini tanıt.
+          </span>
+          <span className="text-sm font-bold text-emerald-700">Profili tamamla →</span>
+        </Link>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
           <Link key={c.label} href={c.href} className="group block rounded-2xl border border-slate-200 bg-[#f5f5f5] p-4 transition hover:-translate-y-1 hover:shadow-lg">

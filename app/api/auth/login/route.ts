@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { db } from '@/lib/db';
 import { sessionCookieOptions, isSecureRequest } from '@/lib/auth';
+import { PROFILE_COLUMNS, toProfileData } from '@/lib/profile';
 
 export async function POST(req: NextRequest) {
   try {
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
     }
 
     const res = await db.query(
-      'SELECT id, name, email, role, skills, password_hash FROM users WHERE LOWER(email) = $1',
+      `SELECT ${PROFILE_COLUMNS}, password_hash FROM users WHERE LOWER(email) = $1`,
       [normalizedEmail]
     );
     if (res.rowCount === 0) {
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const { password_hash: _ph, ...user } = row;
+    const user = toProfileData(row);
     const out = NextResponse.json({ user });
     out.cookies.set({ ...sessionCookieOptions(isSecureRequest(req)), value: String(user.id) });
     return out;

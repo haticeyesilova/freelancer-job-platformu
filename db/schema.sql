@@ -6,6 +6,22 @@ CREATE TABLE IF NOT EXISTS users (
   role        VARCHAR(20) NOT NULL CHECK (role IN ('client', 'freelancer')),
   skills      TEXT[] NOT NULL DEFAULT '{}',
   rating      NUMERIC(2,1) NOT NULL DEFAULT 0 CHECK (rating >= 0 AND rating <= 5),
+  -- Kullanıcının kendi kurguladığı profil alanları
+  headline        VARCHAR(160) NOT NULL DEFAULT '',
+  bio             TEXT NOT NULL DEFAULT '',
+  location        VARCHAR(120) NOT NULL DEFAULT '',
+  hourly_rate     NUMERIC(10,2),
+  experience_years INTEGER NOT NULL DEFAULT 0 CHECK (experience_years >= 0 AND experience_years <= 70),
+  availability    VARCHAR(80) NOT NULL DEFAULT 'Müsait',
+  website         VARCHAR(200) NOT NULL DEFAULT '',
+  portfolio_url   VARCHAR(300) NOT NULL DEFAULT '',
+  languages       TEXT[] NOT NULL DEFAULT '{}',
+  education       TEXT[] NOT NULL DEFAULT '{}',
+  experience      TEXT[] NOT NULL DEFAULT '{}',
+  custom_sections JSONB NOT NULL DEFAULT '[]'::jsonb,
+  accent          VARCHAR(20) NOT NULL DEFAULT 'emerald',
+  avatar_url      TEXT NOT NULL DEFAULT '',
+  profile_public  BOOLEAN NOT NULL DEFAULT true,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

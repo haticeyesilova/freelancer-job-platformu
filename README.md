@@ -46,3 +46,13 @@ otomatik olarak migrasyon + seed çalıştırır (veritabanı boşsa 50 ilan yü
 - Steps wizard (fiyat>0, ön yazı≥50), Table + Tag + Badge
 - Dashboard istatistikleri, bonus: escrow rozeti + profil puanı
 - Idempotent migrasyon + seed (konteyner başlangıcında otomatik)
+
+## Kullanici profilleri
+
+- Her kayit olan/giris yapan kullanicinin kendi profili vardir: `/profile`
+- Duzenlenebilir alanlar: ad, baslik, on yazi, yetkinlikler, sehir, musaitlik,
+  deneyim yili, saatlik ucret, web/portfolyo, avatar, diller, egitim, deneyim,
+  serbest ozel bolumler, profil rengi ve herkese acik/gizli gorunurluk.
+- Herkese acik profil: `/profile/[id]` (`GET /api/profile/[id]`)
+- Giris yapan kullanici yalnizca kendi profilini duzenler: `PATCH /api/me`
+- Test kullanicilarina ornek profiller: `npm run db:profiles`
