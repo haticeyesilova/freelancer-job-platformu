@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Form, Input, InputNumber, Select, Button, message, Alert } from 'antd';
+import { Form, Input, InputNumber, Select, Button, App, Alert } from 'antd';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import { TURKISH_CITIES, POPULAR_SKILLS } from '@/lib/turkey';
@@ -8,6 +8,7 @@ import { TURKISH_CITIES, POPULAR_SKILLS } from '@/lib/turkey';
 export default function PostJob() {
   const router = useRouter();
   const { user, openAuth } = useAuth();
+  const { message } = App.useApp();
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
   const [pendingSubmit, setPendingSubmit] = useState(false);

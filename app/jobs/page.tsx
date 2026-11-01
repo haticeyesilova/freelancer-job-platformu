@@ -2,7 +2,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Empty, message, Pagination, Select, Spin } from 'antd';
+import { App, Empty, Pagination, Select, Spin } from 'antd';
 import {
   Search, MapPin, Clock, SlidersHorizontal, X, Briefcase,
   Building2, Users, Check, RotateCcw, LayoutGrid, List,
@@ -104,6 +104,7 @@ function CheckRow({ on, onClick, label, count }: { on: boolean; onClick: () => v
 function JobsInner() {
   const sp = useSearchParams();
   const router = useRouter();
+  const { message } = App.useApp();
 
   const [data, setData] = useState<JobRow[]>([]);
   const [facets, setFacets] = useState<Facets | null>(null);

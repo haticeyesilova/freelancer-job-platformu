@@ -17,13 +17,15 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3008
 ENV HOSTNAME=0.0.0.0
 RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/next.config.ts ./next.config.ts
-COPY --from=builder /app/scripts ./scripts
-COPY --from=builder /app/db ./db
-RUN chmod +x ./scripts/docker-entrypoint.sh
+
+# Standalone çıktısı: server.js + yalnızca gerekli node_modules
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+# Veritabanı şeması / migration / seed dosyaları
+COPY --from=builder --chown=nextjs:nodejs /app/scripts ./scripts
+COPY --from=builder --chown=nextjs:nodejs /app/db ./db
+
 USER nextjs
 EXPOSE 3008
 ENTRYPOINT ["/bin/sh", "./scripts/docker-entrypoint.sh"]

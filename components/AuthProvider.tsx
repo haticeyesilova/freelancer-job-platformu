@@ -1,12 +1,17 @@
 'use client';
+// antd v5 + React 19 uyumluluğu. Turbopack'ta server component (layout) içinden
+// yapılan side-effect import'u client bundle'a dahil edilmediği için burada,
+// uygulamanın her zaman yüklenen client girişinde import ediyoruz.
+import '@ant-design/v5-patch-for-react-19';
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useState,
 } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Alert, Button, Form, Input, Modal, Radio, Tabs, message } from 'antd';
+import { App } from 'antd';
+import AuthModal from './AuthModal';
 import type { SessionUser } from '@/lib/client-session';
 
-type AuthMode = 'login' | 'register';
+export type AuthMode = 'login' | 'register';
 
 export type OpenAuthOptions = {
   mode?: AuthMode;
@@ -34,11 +39,10 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const GREEN = { background: '#1DBF73', borderColor: '#1DBF73', fontWeight: 700 } as const;
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { message } = App.useApp();
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [authOpen, setAuthOpenState] = useState(false);
@@ -49,8 +53,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
   const [favoritesLoading, setFavoritesLoading] = useState(false);
-  const [loginForm] = Form.useForm();
-  const [registerForm] = Form.useForm();
 
   const loadUser = useCallback(async () => {
     try {
@@ -71,9 +73,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthOpenState(false);
     setLoginReason('');
     setAuthError('');
-    loginForm.resetFields();
-    registerForm.resetFields();
-  }, [loginForm, registerForm]);
+  }, []);
+
+  const setAuthMode = useCallback((next: AuthMode) => {
+    setMode(next);
+    setAuthError('');
+  }, []);
 
   const setAuthOpen = useCallback((v: boolean) => {
     if (v) {
@@ -93,11 +98,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthError('');
     setAuthOpenState(true);
   }, []);
-
-  useEffect(() => {
-    if (!authOpen || mode !== 'register') return;
-    registerForm.setFieldsValue({ role: preferredRole });
-  }, [authOpen, mode, preferredRole, registerForm]);
 
   const login = useCallback(async (email: string, password: string) => {
     setBusy(true);
@@ -125,7 +125,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       message.error(msg);
       return false;
     } finally { setBusy(false); }
-  }, [closeAuth, router]);
+  }, [closeAuth, message, router]);
 
   const register = useCallback(async (name: string, email: string, password: string, role: 'client' | 'freelancer') => {
     setBusy(true);
@@ -161,14 +161,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       message.error(msg);
       return false;
     } finally { setBusy(false); }
-  }, [closeAuth, pathname, router]);
+  }, [closeAuth, message, pathname, router]);
 
   const logout = useCallback(async () => {
     await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
     setUser(null); setFavoriteIds([]);
     message.info('Çıkış yapıldı.');
     router.refresh();
-  }, [router]);
+  }, [message, router]);
 
   const requireLogin = useCallback((reason?: string) => {
     if (user) return true;
@@ -211,7 +211,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       message.error(e instanceof Error ? e.message : 'Favori güncellenemedi.');
       return active;
     }
-  }, [favoriteIds, requireLogin]);
+  }, [favoriteIds, message, requireLogin]);
 
   const value = useMemo<AuthContextValue>(
     () => ({ user, loading, login, register, logout, requireLogin, refresh,
@@ -223,108 +223,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider value={value}>
       {children}
-      <Modal
+      <AuthModal
         open={authOpen}
-        title={mode === 'login' ? 'Giriş yap' : 'Aramıza katıl'}
-        onCancel={closeAuth}
-        footer={null}
-        destroyOnHidden
-        width={440}
-      >
-        {loginReason && <p className="mb-3 text-sm text-slate-500">{loginReason}</p>}
-        {authError && <Alert className="!mb-3" type="error" showIcon message={authError} />}
-        <Tabs
-          activeKey={mode}
-          onChange={(k) => { setMode(k as AuthMode); setAuthError(''); }}
-          items={[{ key: 'login', label: 'Giriş' }, { key: 'register', label: 'Kayıt ol' }]}
-        />
-        {mode === 'login' ? (
-          <Form form={loginForm} layout="vertical" requiredMark={false}
-            onFinish={(v) => login(v.email, v.password)}>
-            <p className="mb-3 rounded-xl bg-slate-50 px-3 py-2 text-[12.5px] leading-relaxed text-slate-500 ring-1 ring-slate-200">
-              <b>Demo hesaplar</b> · şifre: <b>123456</b><br />
-              İşveren: <b>client@acme.test</b> · Freelancer: <b>elif@test.com</b>
-            </p>
-            <Form.Item label="E-posta" name="email"
-              rules={[{ required: true, type: 'email', message: 'Geçerli e-posta girin' }]}>
-              <Input placeholder="ornek@mail.com" size="large" autoComplete="email" />
-            </Form.Item>
-            <Form.Item label="Şifre" name="password"
-              rules={[{ required: true, min: 6, message: 'En az 6 karakter' }]}>
-              <Input.Password placeholder="••••••" size="large" autoComplete="current-password" />
-            </Form.Item>
-            <Button type="primary" htmlType="submit" block size="large" loading={busy} style={GREEN}>
-              Giriş yap
-            </Button>
-            <p className="mt-4 text-center text-sm text-slate-500">
-              Hesabın yok mu?{' '}
-              <button type="button" onClick={() => { setMode('register'); setAuthError(''); }}
-                className="font-bold text-[#1DBF73] hover:underline">
-                Kayıt ol
-              </button>
-            </p>
-          </Form>
-        ) : (
-          <Form form={registerForm} layout="vertical" requiredMark={false}
-            initialValues={{ role: preferredRole }}
-            onFinish={(v) => register(v.name, v.email, v.password, v.role)}>
-            <Form.Item label="Ad Soyad" name="name"
-              rules={[
-                { required: true, message: 'Ad Soyad girin' },
-                { min: 2, message: 'En az 2 karakter' },
-                { max: 120, message: 'En fazla 120 karakter' },
-              ]}>
-              <Input placeholder="Adın Soyadın" size="large" autoComplete="name" />
-            </Form.Item>
-            <Form.Item label="E-posta" name="email"
-              rules={[
-                { required: true, message: 'E-posta girin' },
-                { type: 'email', message: 'Geçerli e-posta girin' },
-                { max: 180, message: 'E-posta çok uzun' },
-              ]}>
-              <Input placeholder="ornek@mail.com" size="large" autoComplete="email" />
-            </Form.Item>
-            <Form.Item label="Şifre" name="password"
-              rules={[
-                { required: true, message: 'Şifre girin' },
-                { min: 6, message: 'En az 6 karakter' },
-                { max: 72, message: 'En fazla 72 karakter' },
-              ]}>
-              <Input.Password placeholder="En az 6 karakter" size="large" autoComplete="new-password" />
-            </Form.Item>
-            <Form.Item label="Şifre (tekrar)" name="confirmPassword"
-              dependencies={['password']}
-              rules={[
-                { required: true, message: 'Şifreyi tekrar girin' },
-                ({ getFieldValue }) => ({
-                  validator(_, value) {
-                    if (!value || getFieldValue('password') === value) return Promise.resolve();
-                    return Promise.reject(new Error('Şifreler eşleşmiyor.'));
-                  },
-                }),
-              ]}>
-              <Input.Password placeholder="Şifreyi tekrar girin" size="large" autoComplete="new-password" />
-            </Form.Item>
-            <Form.Item label="Hesap türü" name="role"
-              rules={[{ required: true, message: 'Hesap türü seçin' }]}>
-              <Radio.Group className="!flex !flex-col !gap-2">
-                <Radio value="freelancer">Freelancer — iş bulmak istiyorum</Radio>
-                <Radio value="client">İşveren — ilan vermek istiyorum</Radio>
-              </Radio.Group>
-            </Form.Item>
-            <Button type="primary" htmlType="submit" block size="large" loading={busy} style={GREEN}>
-              Kayıt ol
-            </Button>
-            <p className="mt-4 text-center text-sm text-slate-500">
-              Zaten hesabın var mı?{' '}
-              <button type="button" onClick={() => { setMode('login'); setAuthError(''); }}
-                className="font-bold text-[#1DBF73] hover:underline">
-                Giriş yap
-              </button>
-            </p>
-          </Form>
-        )}
-      </Modal>
+        mode={mode}
+        reason={loginReason}
+        preferredRole={preferredRole}
+        error={authError}
+        busy={busy}
+        onModeChange={setAuthMode}
+        onClose={closeAuth}
+        onLogin={login}
+        onRegister={register}
+      />
     </AuthContext.Provider>
   );
 }

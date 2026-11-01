@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Button, Table, message, Empty, Spin } from 'antd';
+import { App, Button, Table, Empty, Spin } from 'antd';
 import { StatusPill } from '@/components/JobTable';
 import { useAuth } from '@/components/AuthProvider';
 
 export default function Dashboard() {
   const { user, requireLogin } = useAuth();
+  const { message } = App.useApp();
   const [stats, setStats] = useState({ openJobs: 0, totalProposals: 0, assignedJobs: 0, lockedBudget: '0' });
   const [recent, setRecent] = useState<any[]>([]);
   const [mine, setMine] = useState<any[]>([]);

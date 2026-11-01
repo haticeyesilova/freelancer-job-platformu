@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Avatar, Tag, Button, Modal, message, Empty, Spin } from 'antd';
+import { Avatar, Tag, Button, App, Empty, Spin } from 'antd';
 import { useAuth } from '@/components/AuthProvider';
 
 const pill: Record<string, string> = {
@@ -16,6 +16,7 @@ export default function IncomingProposals() {
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
+  const { message, modal } = App.useApp();
 
   const load = async () => {
     if (!user) return;
@@ -32,7 +33,7 @@ export default function IncomingProposals() {
   const act = async (pid: number, kind: 'accept' | 'reject') => {
     if (kind === 'accept') {
       const ok = await new Promise<boolean>((resolve) => {
-        Modal.confirm({ title: 'Teklif kabul edilsin mi?', content: 'İş assigned olur, diğer teklifler otomatik reddedilir.', okText: 'Kabul et', cancelText: 'Vazgeç', onOk: () => resolve(true), onCancel: () => resolve(false) });
+        modal.confirm({ title: 'Teklif kabul edilsin mi?', content: 'İş assigned olur, diğer teklifler otomatik reddedilir.', okText: 'Kabul et', cancelText: 'Vazgeç', onOk: () => resolve(true), onCancel: () => resolve(false) });
       });
       if (!ok) return;
     }

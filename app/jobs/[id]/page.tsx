@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Spin, message, Alert } from 'antd';
+import { Spin, App, Alert } from 'antd';
 import Link from 'next/link';
 import ProposalWizard from '@/components/ProposalWizard';
 import { StatusPill } from '@/components/JobTable';
@@ -17,6 +17,7 @@ export default function JobDetail() {
   const [wizard, setWizard] = useState(false);
   const [myProposal, setMyProposal] = useState<any>(null);
   const { user, requireLogin } = useAuth();
+  const { message } = App.useApp();
   const pendingOffer = useRef(false);
 
   const mySkills: string[] = user?.skills ?? [];
