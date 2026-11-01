@@ -52,7 +52,18 @@ export function getSessionUserId(req: NextRequest): number | null {
 export async function getUser(req: NextRequest): Promise<DemoUser | null> {
   const id = getSessionUserId(req);
   if (!id) return null;
-  const res = await db.query(`SELECT ${PROFILE_COLUMNS} FROM users WHERE id = $1`, [id]);
+  let res;
+  try {
+    res = await db.query(`SELECT ${PROFILE_COLUMNS} FROM users WHERE id = $1`, [id]);
+  } catch (error) {
+    // Profil kolonları henüz eklenmemiş olabilir (migration bekliyor).
+    // Giriş akışının kilitlenmemesi için temel kolonlarla devam et.
+    console.error('[auth] profile columns unavailable, using core columns:', error);
+    res = await db.query(
+      'SELECT id, name, email, role, skills, created_at FROM users WHERE id = $1',
+      [id]
+    );
+  }
   if (res.rowCount === 0) return null;
   return toProfileData(res.rows[0]);
 }

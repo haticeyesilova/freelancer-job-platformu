@@ -22,10 +22,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Şifre çok uzun.' }, { status: 400 });
     }
 
-    const res = await db.query(
-      `SELECT ${PROFILE_COLUMNS}, password_hash FROM users WHERE LOWER(email) = $1`,
-      [normalizedEmail]
-    );
+    let res;
+    try {
+      res = await db.query(
+        `SELECT ${PROFILE_COLUMNS}, password_hash FROM users WHERE LOWER(email) = $1`,
+        [normalizedEmail]
+      );
+    } catch (error) {
+      // Profil kolonları migrate edilmemişse girişi engelleme: temel alanlarla devam et.
+      console.error('[auth/login] profile columns unavailable, using core columns:', error);
+      res = await db.query(
+        `SELECT id, name, email, role, skills, created_at, password_hash
+         FROM users WHERE LOWER(email) = $1`,
+        [normalizedEmail]
+      );
+    }
     if (res.rowCount === 0) {
       return NextResponse.json({ error: 'Bu e-postayla kayıt bulunamadı. Kayıt olabilirsiniz.' }, { status: 401 });
     }
