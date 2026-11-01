@@ -20,6 +20,24 @@ const MIGRATIONS = [
   // E-posta + şifre ile giriş (eski DB'lerde bu kolon yoktu)
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT NOT NULL DEFAULT ''`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS rating NUMERIC(2,1) NOT NULL DEFAULT 0`,
+  // Kullanıcının kendi kurguladığı profil alanları (giriş sorgusu bunları okur)
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS headline VARCHAR(160) NOT NULL DEFAULT ''`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS location VARCHAR(120) NOT NULL DEFAULT ''`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS hourly_rate NUMERIC(10,2)`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS experience_years INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS availability VARCHAR(80) NOT NULL DEFAULT 'Müsait'`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS website VARCHAR(200) NOT NULL DEFAULT ''`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS portfolio_url VARCHAR(300) NOT NULL DEFAULT ''`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS languages TEXT[] NOT NULL DEFAULT '{}'`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS education TEXT[] NOT NULL DEFAULT '{}'`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS experience TEXT[] NOT NULL DEFAULT '{}'`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS custom_sections JSONB NOT NULL DEFAULT '[]'::jsonb`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS accent VARCHAR(20) NOT NULL DEFAULT 'emerald'`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_public BOOLEAN NOT NULL DEFAULT true`,
+  `ALTER TABLE users DROP CONSTRAINT IF EXISTS users_experience_years_check`,
+  `ALTER TABLE users ADD CONSTRAINT users_experience_years_check CHECK (experience_years >= 0 AND experience_years <= 70)`,
   // Favoriler (giriş yapan kullanıcı -> iş)
   `CREATE TABLE IF NOT EXISTS favorites (
      user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
