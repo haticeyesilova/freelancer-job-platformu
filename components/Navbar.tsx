@@ -45,9 +45,6 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-6 text-[15px] font-semibold text-[#404145] lg:flex">
-          <Link href="/dashboard" className="transition hover:text-[#1DBF73]">
-            FreelanceHub Pro
-          </Link>
           <Dropdown
             menu={{
               items: CATEGORIES.map((c) => ({
