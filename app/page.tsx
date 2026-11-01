@@ -3,26 +3,16 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Search, Code2, PenTool, Megaphone, Languages, Clapperboard, Bot, Music, Briefcase, MessagesSquare, Star, Server, Smartphone, Palette, Cloud, CreditCard, Layers, Video } from 'lucide-react';
-import { getProfession } from '@/lib/job-meta';
+import { Search, Code2, Megaphone, Languages, Clapperboard, Bot, Music, Briefcase, MessagesSquare, Star, Server, Smartphone, Palette, Cloud, CreditCard, Layers, Video } from 'lucide-react';
+import { getProfession, CATEGORIES } from '@/lib/job-meta';
 
 const PROF_ICONS: Record<string, any> = {
   code: Code2, server: Server, smartphone: Smartphone, palette: Palette,
   search: Search, bot: Bot, cloud: Cloud, card: CreditCard,
   layers: Layers, video: Video, briefcase: Briefcase,
+  megaphone: Megaphone, languages: Languages, clapperboard: Clapperboard,
+  music: Music, messages: MessagesSquare,
 };
-
-const CATS = [
-  { label: 'Programming & Tech', icon: Code2, q: 'react' },
-  { label: 'Graphics & Design', icon: PenTool, q: 'figma' },
-  { label: 'Digital Marketing', icon: Megaphone, q: 'seo' },
-  { label: 'Writing & Translation', icon: Languages, q: 'content' },
-  { label: 'Video & Animation', icon: Clapperboard, q: 'video' },
-  { label: 'AI Services', icon: Bot, q: 'python' },
-  { label: 'Music & Audio', icon: Music, q: 'audio' },
-  { label: 'Business', icon: Briefcase, q: 'business' },
-  { label: 'Consulting', icon: MessagesSquare, q: 'consulting' },
-];
 
 const PEOPLE: Record<string, { bg: string; name: string; role: string; pos: string }> = {
   jenny: { bg: 'linear-gradient(135deg,#a8b04b,#5c6b2f)', name: 'Jenny', role: 'Voiceover & Singer', pos: 'left-[4%] top-[12%] w-[130px]' },
@@ -98,13 +88,16 @@ export default function Home() {
       {/* KATEGORİLER */}
       <section>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9">
-          {CATS.map(({ label, icon: Icon, q: query }) => (
-            <Link key={label} href={`/jobs?search=${encodeURIComponent(query)}`}
+          {CATEGORIES.map(({ label, icon, slug }) => {
+            const Icon = PROF_ICONS[icon] ?? Briefcase;
+            return (
+            <Link key={slug} href={`/jobs?category=${encodeURIComponent(slug)}`}
               className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.15)] transition hover:-translate-y-1 hover:shadow-lg">
               <Icon size={26} strokeWidth={1.6} className="text-[#222325] transition group-hover:text-[#1DBF73]" />
               <p className="mt-3 text-[13px] font-semibold leading-snug">{label}</p>
             </Link>
-          ))}
+            );
+          })}
         </div>
       </section>
 

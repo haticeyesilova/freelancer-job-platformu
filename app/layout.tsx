@@ -18,7 +18,7 @@ const FOOT = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr">
+    <html lang="tr" data-scroll-behavior="smooth">
       <body className="min-h-screen bg-white text-[#222325] antialiased">
         <AntdRegistry>
           <ConfigProvider

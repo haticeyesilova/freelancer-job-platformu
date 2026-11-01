@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { getUser } from '@/lib/auth';
 import { validateJob } from '@/lib/validation';
+import { getCategory } from '@/lib/job-meta';
 
 const csv = (v: string | null) =>
   (v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -21,6 +22,7 @@ export async function GET(req: NextRequest) {
   const status = sp.get('status') ?? 'open';
   const search = (sp.get('search') ?? '').trim();
   const sort = sp.get('sort') ?? 'newest';
+  const category = getCategory(sp.get('category') ?? '');
 
   const page = Math.max(1, Number(sp.get('page') ?? 1) || 1);
   const limit = Math.min(50, Math.max(1, Number(sp.get('limit') ?? 12) || 12));
@@ -32,6 +34,20 @@ export async function GET(req: NextRequest) {
     params.push(value);
     where.push(sql.replace(/\?/g, `$${params.length}`));
   };
+
+  // Kategori: ilgili yeteneklere sahip VEYA başlığında kategori anahtar kelimesi geçen ilanlar
+  let relevanceSql: string | null = null;
+  if (category) {
+    params.push(category.skills);
+    const skillsParam = `$${params.length}`;
+    const titleConds = category.titleKeys.map((k) => {
+      params.push(`%${k}%`);
+      return `j.title ILIKE $${params.length}`;
+    });
+    where.push(`(j.skills && ${skillsParam}::text[]${titleConds.length ? ` OR ${titleConds.join(' OR ')}` : ''})`);
+    // Varsayılan sıralamada en çok eşleşen yeteneğe sahip ilanlar önce gelsin
+    relevanceSql = `(SELECT COUNT(*) FROM unnest(j.skills) AS cs WHERE cs = ANY(${skillsParam}::text[])) DESC`;
+  }
 
   if (skills.length) add('j.skills && ?::text[]', skills);
   if (schedules.length) add('j.schedule = ANY(?::text[])', schedules);
@@ -63,6 +79,10 @@ export async function GET(req: NextRequest) {
     proposals: 'proposal_count DESC',
   };
   const orderSql = ORDER[sort] ?? ORDER.newest;
+  // Kategori seçiliyken ve varsayılan sıralamada önce kategoriye uygunluk
+  const finalOrderSql = relevanceSql && sort === 'newest'
+    ? `${relevanceSql}, ${orderSql}`
+    : orderSql;
 
   const countRes = await db.query(
     `SELECT COUNT(*)::int AS total
@@ -82,7 +102,7 @@ export async function GET(req: NextRequest) {
      LEFT JOIN proposals p ON p.job_id = j.id
      ${whereSql}
      GROUP BY j.id, u.name
-     ORDER BY ${orderSql}
+     ORDER BY ${finalOrderSql}
      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
     [...params, limit, offset]
   );

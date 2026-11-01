@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import FavoriteButton from '@/components/FavoriteButton';
-import { getProfession } from '@/lib/job-meta';
+import { getProfession, CATEGORIES, getCategory } from '@/lib/job-meta';
 import { TURKISH_CITIES, POPULAR_SKILLS } from '@/lib/turkey';
 
 const PROF_ICONS: Record<string, any> = {
@@ -115,8 +115,9 @@ function JobsInner() {
   const [view, setView] = useState<'grid' | 'list'>('grid');
 
   // Filtre durumu
-  const [search, setSearch] = useState('');
-  const [searchInput, setSearchInput] = useState('');
+  const [category, setCategory] = useState(sp.get('category') ?? '');
+  const [search, setSearch] = useState(sp.get('search') ?? '');
+  const [searchInput, setSearchInput] = useState(sp.get('search') ?? '');
   const [skills, setSkills] = useState<string[]>([]);
   const [schedule, setSchedule] = useState<string[]>([]);
   const [employment, setEmployment] = useState<string[]>([]);
@@ -130,6 +131,17 @@ function JobsInner() {
 
   const reqId = useRef(0);
 
+  const urlCategory = sp.get('category') ?? '';
+  const urlSearch = sp.get('search') ?? '';
+
+  // Explore menüsü / kategori kutuları gibi URL üzerinden gelen seçimleri uygula.
+  // Sayfa yeniden mount olmadan başka bir kategori seçilirse durum burada senkronlanır.
+  useEffect(() => {
+    setCategory(urlCategory);
+    setSearch(urlSearch);
+    setSearchInput(urlSearch);
+  }, [urlCategory, urlSearch]);
+
   // Arama kutusu debounce ile API'ye gider
   useEffect(() => {
     const t = setTimeout(() => setSearch(searchInput.trim()), 350);
@@ -141,6 +153,7 @@ function JobsInner() {
     setLoading(true);
     try {
       const qs = new URLSearchParams();
+      if (category) qs.set('category', category);
       if (skills.length) qs.set('skills', skills.join(','));
       if (schedule.length) qs.set('schedule', schedule.join(','));
       if (employment.length) qs.set('employment', employment.join(','));
@@ -167,7 +180,7 @@ function JobsInner() {
     } finally {
       if (myId === reqId.current) setLoading(false);
     }
-  }, [skills, schedule, employment, workStyle, location, level, minBudget, maxBudget, status, search, sort]);
+  }, [category, skills, schedule, employment, workStyle, location, level, minBudget, maxBudget, status, search, sort]);
 
   // Filtre değiştiğinde ilk sayfaya dön ve yeniden yükle
   useEffect(() => { load(1); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [load]);
@@ -190,7 +203,18 @@ function JobsInner() {
   // Yetenekler: popüler liste + verideki fazladan değerler
   const skillOptions = useMemo(() => merge(POPULAR_SKILLS, facets?.all_skills)?.slice(0, 60), [facets]);
 
+  const activeCategory = useMemo(() => getCategory(category), [category]);
+
+  // Kategori seçimi URL'e yazılır; böylece Explore'dan gelen seçimle aynı davranış olur.
+  const selectCategory = (slug: string) => {
+    setCategory(slug);
+    const qs = new URLSearchParams();
+    if (slug) qs.set('category', slug);
+    router.replace(qs.toString() ? `/jobs?${qs.toString()}` : '/jobs', { scroll: false });
+  };
+
   const activeCount =
+    (category ? 1 : 0) +
     skills.length + schedule.length + employment.length + workStyle.length +
     location.length + level.length +
     (status !== 'open' ? 1 : 0) + (search ? 1 : 0) +
@@ -201,11 +225,16 @@ function JobsInner() {
     setSchedule([]); setEmployment([]); setWorkStyle([]); setLocation([]); setLevel([]);
     setStatus('open'); setSort('newest');
     setMinBudget(0); setMaxBudget(BUDGET_MAX);
+    setCategory('');
+    if (category || urlCategory) router.replace('/jobs', { scroll: false });
   };
 
   /* ---------- aktif filtre etiketleri ---------- */
   const chips = useMemo(() => {
     const out: { key: string; label: string; onRemove: () => void }[] = [];
+    if (activeCategory) {
+      out.push({ key: 'category', label: activeCategory.label, onRemove: () => selectCategory('') });
+    }
     if (search) out.push({ key: 'search', label: `"${search}"`, onRemove: () => { setSearchInput(''); setSearch(''); } });
     skills.forEach((s) => out.push({ key: `sk-${s}`, label: `#${s}`, onRemove: () => setSkills(skills.filter((x) => x !== s)) }));
     schedule.forEach((s) => out.push({ key: `sc-${s}`, label: s, onRemove: () => setSchedule(schedule.filter((x) => x !== s)) }));
@@ -221,7 +250,7 @@ function JobsInner() {
       });
     }
     return out;
-  }, [search, skills, schedule, employment, workStyle, location, level, minBudget, maxBudget]);
+  }, [activeCategory, search, skills, schedule, employment, workStyle, location, level, minBudget, maxBudget]);
 
   /* ---------- filtre paneli ---------- */
   const filtersEl = (
@@ -424,10 +453,12 @@ function JobsInner() {
         <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#191c20] sm:text-[36px]">
-              İlanlar
+              {activeCategory ? activeCategory.label : 'İlanlar'}
             </h1>
             <p className="mt-1 text-[14.5px] text-[#5a6170]">
-              {facets?.all_total ?? 0} ilan arasından filtreleyerek freelance projeni bul.
+              {activeCategory
+                ? `${activeCategory.label} kategorisinde ${total} ilan listeleniyor.`
+                : `${facets?.all_total ?? 0} ilan arasından filtreleyerek freelance projeni bul.`}
             </p>
           </div>
 
@@ -452,8 +483,21 @@ function JobsInner() {
           </div>
         </div>
 
+        {/* kategori seçimi */}
+        <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
+          <button onClick={() => selectCategory('')}
+            className={`shrink-0 rounded-full px-4 py-[9px] text-[13px] font-semibold ring-1 transition ${!category ? 'bg-[#191c20] text-white ring-[#191c20]' : 'bg-white text-[#3c4043] ring-[#e2e4ea] hover:ring-[#191c20]'}`}>
+            Tümü
+          </button>
+          {CATEGORIES.map((c) => (
+            <button key={c.slug} onClick={() => selectCategory(c.slug)}
+              className={`shrink-0 rounded-full px-4 py-[9px] text-[13px] font-semibold ring-1 transition ${category === c.slug ? 'bg-[#191c20] text-white ring-[#191c20]' : 'bg-white text-[#3c4043] ring-[#e2e4ea] hover:ring-[#191c20]'}`}>
+              {c.label}
+            </button>
+          ))}
+        </div>
+
         <div className="flex gap-4">
-          {/* SOL: filtre paneli */}
           <aside className="hidden w-[272px] shrink-0 lg:block">
             <div className="sticky top-[88px] max-h-[calc(100vh-110px)] overflow-y-auto rounded-[1.4rem] border border-[#e9e7ee] bg-white px-5 py-5 shadow-sm">
               {filtersEl}
@@ -519,7 +563,16 @@ function JobsInner() {
               <div className="grid place-items-center rounded-[1.4rem] bg-white py-24 shadow-sm"><Spin size="large" /></div>
             ) : data.length === 0 ? (
               <div className="rounded-[1.4rem] border border-dashed border-[#d7d9e0] bg-white p-12 text-center shadow-sm">
-                <Empty description={<span className="text-[15px] text-[#5a6170]">Bu filtrelere uyan ilan bulunamadı. Filtreleri gevşetmeyi deneyin.</span>} />
+                <Empty description={<span className="text-[15px] text-[#5a6170]">
+                  {activeCategory
+                    ? `${activeCategory.label} kategorisinde bu filtrelere uyan açık ilan yok.`
+                    : 'Bu filtrelere uyan ilan bulunamadı. Filtreleri gevşetmeyi deneyin.'}
+                </span>} />
+                {activeCategory && status !== 'all' && (
+                  <button onClick={() => setStatus('all')} className="mt-5 mr-2 rounded-xl border border-[#191c20] px-6 py-3 text-[13.5px] font-semibold text-[#191c20] transition hover:bg-[#191c20] hover:text-white">
+                    Tüm durumlarda ara
+                  </button>
+                )}
                 <button onClick={resetAll} className="mt-5 rounded-xl bg-[#191c20] px-6 py-3 text-[13.5px] font-semibold text-white transition hover:bg-black">
                   Filtreleri temizle
                 </button>

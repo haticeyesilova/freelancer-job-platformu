@@ -42,7 +42,19 @@ export default function JobDetail() {
     })();
   }, [user, id, wizard]);
 
+  // Giriş tamamlanınca yarım kalan "Teklif ver" isteğini devam ettir
+  useEffect(() => {
+    if (user && pendingOffer.current && job) {
+      pendingOffer.current = false;
+      if (job.client_id === user.id || myProposal || job.status !== 'open') return;
+      setWizard(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  // Hook sırası her render'da aynı kalmalı: erken return tüm hook'lardan sonra.
   if (!job) return <div className="grid place-items-center py-20"><Spin size="large" /></div>;
+
   const prof = getProfession(job.title ?? '', job.skills ?? []);
   const bullets = toBullets(job.description ?? '');
   const match = job.skills?.length ? Math.round((job.skills.filter((s: string) => mySkills.includes(s)).length / job.skills.length) * 100) : 0;
@@ -60,16 +72,6 @@ export default function JobDetail() {
     if (job.status !== 'open') return message.info('Bu ilan tekliflere kapalı.');
     setWizard(true);
   };
-
-  // Giriş tamamlanınca yarım kalan "Teklif ver" isteğini devam ettir
-  useEffect(() => {
-    if (user && pendingOffer.current && job) {
-      pendingOffer.current = false;
-      if (job.client_id === user.id || myProposal || job.status !== 'open') return;
-      setWizard(true);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
 
   return (
     <div className="space-y-5">

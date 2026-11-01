@@ -5,17 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Dropdown } from 'antd';
 import { ChevronDown, Globe, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
 import { useAuth } from './AuthProvider';
-
-const EXPLORE = [
-  { label: 'Programming & Tech', q: 'react' },
-  { label: 'Graphics & Design', q: 'figma' },
-  { label: 'Digital Marketing', q: 'seo' },
-  { label: 'Writing & Translation', q: 'content' },
-  { label: 'Video & Animation', q: 'video' },
-  { label: 'AI Services', q: 'python' },
-  { label: 'Music & Audio', q: 'audio' },
-  { label: 'Business', q: 'business' },
-];
+import { CATEGORIES } from '@/lib/job-meta';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -58,10 +48,10 @@ export default function Navbar() {
           </Link>
           <Dropdown
             menu={{
-              items: EXPLORE.map((e) => ({
-                key: e.q,
-                label: e.label,
-                onClick: () => router.push(`/jobs?search=${encodeURIComponent(e.q)}`),
+              items: CATEGORIES.map((c) => ({
+                key: c.slug,
+                label: c.label,
+                onClick: () => router.push(`/jobs?category=${encodeURIComponent(c.slug)}`),
               })),
             }}
           >
@@ -106,6 +96,13 @@ export default function Navbar() {
         <div className="border-t border-slate-100 bg-white px-4 py-3 lg:hidden">
           <div className="grid gap-1 text-[15px] font-semibold text-[#404145]">
             <Link href="/jobs" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-slate-50">İşler</Link>
+            <p className="px-3 pt-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">Explore</p>
+            {CATEGORIES.map((c) => (
+              <Link key={c.slug} href={`/jobs?category=${encodeURIComponent(c.slug)}`} onClick={() => setOpen(false)}
+                className="rounded-lg px-3 py-2 text-[14px] font-medium hover:bg-slate-50">
+                {c.label}
+              </Link>
+            ))}
             <Link href="/dashboard" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-slate-50">Panelim</Link>
             <Link href="/post-job" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-slate-50">Become a Seller</Link>
             {user ? (

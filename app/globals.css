@@ -18,6 +18,16 @@ body {
   color: var(--fiverr-ink);
 }
 
+/* Butonlar (Sign in / Join vb.) her yerde el imleci göstersin */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
 .hero-serif {
   font-family: Georgia, "Times New Roman", serif;
   font-style: italic;

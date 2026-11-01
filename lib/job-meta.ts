@@ -3,6 +3,85 @@
 
 export type Profession = { label: string; icon: string; gradient: string };
 
+// Keşfet menüsü / ana sayfa kategori kutuları için ortak kategori tanımları.
+// `slug` URL'de (?category=...) kullanılır; `skills` + `titleKeys` ilan eşleştirmesini yapar.
+export type JobCategory = {
+  slug: string;
+  label: string;
+  icon: string;
+  gradient: string;
+  skills: string[];
+  titleKeys: string[];
+};
+
+export const CATEGORIES: JobCategory[] = [
+  {
+    slug: 'programming-tech', label: 'Programming & Tech', icon: 'code',
+    gradient: 'from-[#1DBF73] to-[#0e3b22]',
+    skills: ['nextjs', 'react', 'typescript', 'tailwind', 'node', 'rest', 'api', 'postgresql', 'antd',
+      'websocket', 'microservices', 'reactnative', 'mobile', 'flutter', 'dart', 'docker', 'kubernetes',
+      'devops', 'testing', 'playwright', 'ci', 'security', 'mqtt', 'git', 'wordpress', 'sanity'],
+    titleKeys: ['site', 'uygulama', 'api', 'panel', 'dashboard', 'platform', 'yazılım', 'web',
+      'developer', 'geliştirici', 'backend', 'frontend', 'mikroservis'],
+  },
+  {
+    slug: 'graphics-design', label: 'Graphics & Design', icon: 'palette',
+    gradient: 'from-[#e8a0bf] to-[#b0527a]',
+    skills: ['figma', 'branding', 'illustration', 'threejs', 'webgl', 'storybook', 'design'],
+    titleKeys: ['logo', 'tasarım', 'kimlik', 'şablon', 'görsel', '3b'],
+  },
+  {
+    slug: 'digital-marketing', label: 'Digital Marketing', icon: 'megaphone',
+    gradient: 'from-[#f59e0b] to-[#92400e]',
+    skills: ['seo', 'analytics', 'email', 'performance', 'advertising'],
+    titleKeys: ['seo', 'pazarlama', 'reklam', 'sosyal medya', 'anahtar kelime', 'kampanya'],
+  },
+  {
+    slug: 'writing-translation', label: 'Writing & Translation', icon: 'languages',
+    gradient: 'from-[#0ea5e9] to-[#1e3a8a]',
+    skills: ['content', 'documentation', 'i18n', 'copywriting', 'translation'],
+    titleKeys: ['içerik', 'blog', 'dokümantasyon', 'çeviri', 'metin', 'makale'],
+  },
+  {
+    slug: 'video-animation', label: 'Video & Animation', icon: 'clapperboard',
+    gradient: 'from-[#ef4444] to-[#7f1d1d]',
+    skills: ['ffmpeg', 'video', 'streaming', 'animation'],
+    titleKeys: ['video', 'streaming', 'animasyon', 'film', 'klip'],
+  },
+  {
+    slug: 'ai-services', label: 'AI Services', icon: 'bot',
+    gradient: 'from-[#8b5cf6] to-[#4c1d95]',
+    skills: ['ai', 'python', 'etl', 'airflow', 'ml', 'chatbot', 'd3', 'recharts'],
+    titleKeys: ['ai', 'yapay zeka', 'chatbot', 'veri', 'etl', 'otomasyon'],
+  },
+  {
+    slug: 'music-audio', label: 'Music & Audio', icon: 'music',
+    gradient: 'from-[#a855f7] to-[#4c1d95]',
+    skills: ['audio', 'music', 'sound', 'vocal', 'ffmpeg'],
+    titleKeys: ['müzik', 'ses', 'podcast', 'vokal', 'audio', 'mix'],
+  },
+  {
+    slug: 'business', label: 'Business', icon: 'briefcase',
+    gradient: 'from-[#334155] to-[#0f172a]',
+    skills: ['crm', 'ecommerce', 'erp', 'payments', 'stripe', 'inventory', 'business'],
+    titleKeys: ['crm', 'e-ticaret', 'abonelik', 'stok', 'depo', 'fiyatlandırma', 'yönetim',
+      'etkinlik', 'anket', 'satış'],
+  },
+  {
+    slug: 'consulting', label: 'Consulting', icon: 'messages',
+    gradient: 'from-[#10b981] to-[#065f46]',
+    skills: ['consulting', 'strategy', 'audit', 'research'],
+    titleKeys: ['danışmanlık', 'denetim', 'strateji', 'araştırma', 'analiz'],
+  },
+];
+
+export function getCategory(slugOrLabel = ''): JobCategory | undefined {
+  const key = slugOrLabel.toLocaleLowerCase('tr').trim();
+  return CATEGORIES.find(
+    (c) => c.slug === key || c.label.toLocaleLowerCase('tr') === key
+  );
+}
+
 const RULES: { label: string; icon: string; gradient: string; keys: string[] }[] = [
   { label: 'Frontend Developer', icon: 'code', gradient: 'from-[#1DBF73] to-[#0e3b22]', keys: ['nextjs', 'react', 'tailwind', 'frontend', 'figma', 'storybook', 'css'] },
   { label: 'Backend Developer', icon: 'server', gradient: 'from-[#5b5bd6] to-[#23235e]', keys: ['node', 'postgresql', 'rest', 'api', 'microservices', 'rabbitmq', 'mqtt', 'websocket'] },
