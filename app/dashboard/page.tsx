@@ -22,18 +22,37 @@ export default function Dashboard() {
         const json = await res.json();
         if (!res.ok) return message.error('Dashboard yüklenemedi');
         const rows = json.data ?? [];
-        const myJobs = user.role === 'client' ? rows.filter((r: any) => r.client_id === user.id || r.client_name === user.name) : rows;
+        const myJobs = user.role === 'client'
+          ? rows.filter((r: any) => r.client_id === user.id || r.client_name === user.name)
+          : [];
         setRecent(rows.slice(0, 6));
         setMine(myJobs.slice(0, 6));
-        setStats({
-          openJobs: rows.filter((r: any) => r.status === 'open').length,
-          totalProposals: rows.reduce((a: number, r: any) => a + (r.proposal_count ?? 0), 0),
-          assignedJobs: rows.filter((r: any) => r.status === 'assigned').length,
-          lockedBudget: String(rows.filter((r: any) => r.status === 'assigned').reduce((a: number, r: any) => a + Number(r.budget), 0)),
-        });
+
+        if (user.role === 'client') {
+          // İşveren: yalnızca kendi ilanları üzerinden özet
+          setStats({
+            openJobs: myJobs.filter((r: any) => r.status === 'open').length,
+            totalProposals: myJobs.reduce((a: number, r: any) => a + (r.proposal_count ?? 0), 0),
+            assignedJobs: myJobs.filter((r: any) => r.status === 'assigned').length,
+            lockedBudget: String(myJobs.filter((r: any) => r.status === 'assigned')
+              .reduce((a: number, r: any) => a + Number(r.budget), 0)),
+          });
+        } else {
+          // Freelancer: teklifleri ve kabul edilen (atanan) işleri
+          const pr = await fetch('/api/proposals/mine', { cache: 'no-store' });
+          const pj = pr.ok ? await pr.json() : { data: [] };
+          const myProposals: any[] = pj.data ?? [];
+          const accepted = myProposals.filter((p) => p.status === 'accepted');
+          setStats({
+            openJobs: rows.filter((r: any) => r.status === 'open').length,
+            totalProposals: myProposals.length,
+            assignedJobs: accepted.length,
+            lockedBudget: String(accepted.reduce((a: number, p: any) => a + Number(p.price), 0)),
+          });
+        }
       } finally { setLoading(false); }
     })();
-  }, [user]);
+  }, [user, message]);
 
   if (!user) {
     return (
@@ -52,14 +71,26 @@ export default function Dashboard() {
 
   if (loading) return <div className="grid place-items-center py-20"><Spin size="large" /></div>;
 
-  const topJob = [...recent].sort((a, b) => (b.proposal_count ?? 0) - (a.proposal_count ?? 0))[0];
   const isClient = user.role === 'client';
-  const cards = [
-    { label: 'Açık iş', value: stats.openJobs, icon: '🟢', href: '/jobs', hint: 'Listeyi aç →' },
-    { label: 'Toplam teklif', value: stats.totalProposals, icon: '💬', href: topJob ? `/jobs/${topJob.id}/proposals` : '/jobs', hint: 'Teklifleri gör →' },
-    { label: 'Atanan iş', value: stats.assignedJobs, icon: '⚡', href: '/jobs', hint: 'Atananları aç →' },
-    { label: 'Kilitli bütçe', value: `$${stats.lockedBudget}`, icon: '🔒', href: '/jobs', hint: 'Escrow detay →' },
-  ];
+  const cards = isClient
+    ? [
+        { label: 'Açık iş', value: stats.openJobs, icon: '🟢', href: '/jobs?mine=1&status=open', hint: 'Açık ilanlarını gör →' },
+        { label: 'Toplam teklif', value: stats.totalProposals, icon: '💬', href: '/proposals/received', hint: 'Gelen teklifleri gör →' },
+        { label: 'Atanan iş', value: stats.assignedJobs, icon: '⚡', href: '/jobs?mine=1&status=assigned', hint: 'Atanan ilanlarını aç →' },
+        {
+          label: 'Kilitli bütçe', value: `$${Number(stats.lockedBudget).toLocaleString('en-US')}`, icon: '🔒',
+          href: '/jobs?mine=1&status=assigned&sort=budget_desc', hint: 'Escrow detay →',
+        },
+      ]
+    : [
+        { label: 'Açık iş', value: stats.openJobs, icon: '🟢', href: '/jobs?status=open', hint: 'Açık ilanları keşfet →' },
+        { label: 'Toplam teklif', value: stats.totalProposals, icon: '💬', href: '/proposals/mine', hint: 'Tekliflerini gör →' },
+        { label: 'Atanan iş', value: stats.assignedJobs, icon: '⚡', href: '/proposals/mine?status=accepted', hint: 'Kabul edilenleri gör →' },
+        {
+          label: 'Kilitli bütçe', value: `$${Number(stats.lockedBudget).toLocaleString('en-US')}`, icon: '🔒',
+          href: '/proposals/mine?status=accepted', hint: 'Escrow detay →',
+        },
+      ];
 
   return (
     <div className="space-y-5">
@@ -91,7 +122,7 @@ export default function Dashboard() {
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
           <p className="font-bold">{isClient ? 'Son işler' : 'Öne çıkan işler'}</p>
-          <Link href="/jobs" className="text-sm font-bold text-[#1DBF73] hover:underline">Tümü →</Link>
+          <Link href={isClient ? '/jobs?mine=1' : '/jobs'} className="text-sm font-bold text-[#1DBF73] hover:underline">Tümü →</Link>
         </div>
         {(isClient ? mine : recent).length === 0
           ? <div className="p-8 text-center"><Empty description="Henüz iş yok" /></div>

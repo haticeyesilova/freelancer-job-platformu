@@ -160,6 +160,9 @@ function JobsInner() {
 
   const urlCategory = sp.get('category') ?? '';
   const urlSearch = sp.get('search') ?? '';
+  const urlStatus = sp.get('status') ?? 'open';
+  const urlSort = sp.get('sort') ?? 'newest';
+  const urlMine = sp.get('mine') === '1';
 
   // Explore menüsü / kategori kutuları gibi URL üzerinden gelen seçimleri uygula.
   // Sayfa yeniden mount olmadan başka bir kategori seçilirse durum burada senkronlanır.
@@ -167,7 +170,10 @@ function JobsInner() {
     setCategory(urlCategory);
     setSearch(urlSearch);
     setSearchInput(urlSearch);
-  }, [urlCategory, urlSearch]);
+    setStatus(urlStatus);
+    setSort(urlSort);
+    setMine(urlMine);
+  }, [urlCategory, urlSearch, urlStatus, urlSort, urlMine]);
 
   // Arama kutusu debounce ile API'ye gider
   useEffect(() => {
@@ -537,12 +543,14 @@ function JobsInner() {
         <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#191c20] sm:text-[36px]">
-              {activeCategory ? activeCategory.label : 'İlanlar'}
+              {mine ? 'İlanlarım' : activeCategory ? activeCategory.label : 'İlanlar'}
             </h1>
             <p className="mt-1 text-[14.5px] text-[#5a6170]">
               {activeCategory
                 ? `${activeCategory.label} kategorisinde ${total} ilan listeleniyor.`
-                : `${facets?.all_total ?? 0} ilan arasından filtreleyerek freelance projeni bul.`}
+                : mine
+                  ? `Hesabına ait ${total} ilan listeleniyor.`
+                  : `${facets?.all_total ?? 0} ilan arasından filtreleyerek freelance projeni bul.`}
             </p>
           </div>
 

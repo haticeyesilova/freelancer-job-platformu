@@ -9,6 +9,8 @@ const csv = (v: string | null) =>
 
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
+  const user = await getUser(req);
+  const onlyMine = sp.get('mine') === '1';
 
   const skills = csv(sp.get('skills'));
   const schedules = csv(sp.get('schedule'));
@@ -50,6 +52,10 @@ export async function GET(req: NextRequest) {
   }
 
   if (skills.length) add('j.skills && ?::text[]', skills);
+  if (onlyMine) {
+    if (!user) return NextResponse.json({ error: 'Giriş gerekli.' }, { status: 401 });
+    add('j.client_id = ?', user.id);
+  }
   if (schedules.length) add('j.schedule = ANY(?::text[])', schedules);
   if (employment.length) add('j.employment_type = ANY(?::text[])', employment);
   if (workStyles.length) add('j.work_style = ANY(?::text[])', workStyles);
@@ -94,7 +100,7 @@ export async function GET(req: NextRequest) {
 
   // N+1 YOK: proposal_count tek sorguda LEFT JOIN + GROUP BY ile gelir
   const dataRes = await db.query(
-    `SELECT j.id, j.title, j.budget, j.skills, j.status, j.created_at,
+    `SELECT j.id, j.title, j.budget, j.skills, j.status, j.created_at, j.client_id,
             j.location, j.schedule, j.employment_type, j.work_style, j.experience_level,
             u.name AS client_name, COUNT(p.id)::int AS proposal_count
      FROM jobs j
