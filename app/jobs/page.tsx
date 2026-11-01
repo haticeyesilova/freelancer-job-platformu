@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { App, Empty, Pagination, Select, Spin } from 'antd';
@@ -70,6 +70,32 @@ const STATUS_STYLE: Record<string, string> = {
   assigned: 'bg-amber-100 text-amber-800',
   closed: 'bg-slate-200 text-slate-600',
 };
+
+/* Kart zeminleri: referans tasarımdaki pastel palet (sırayla döner). */
+const CARD_THEMES = ['#e8e3fb', '#d9f5d1', '#dce9f8', '#fadfdd', '#efeff3', '#fdeacd'];
+
+/* Şirket adından deterministik "logo" stili — beyaz/koyu kare karolar. */
+const LOGO_STYLES = [
+  'bg-white text-[#111214]',
+  'bg-white text-[#0b57d0]',
+  'bg-[#111214] text-white',
+  'bg-white text-[#e50914]',
+  'bg-[#f2f2f5] text-[#5b4bf5]',
+  'bg-[#1dbf73] text-white',
+];
+function logoStyle(name: string) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return LOGO_STYLES[h % LOGO_STYLES.length];
+}
+
+const LEVEL_LABELS: Record<string, string> = {
+  Entry: 'Başlangıç',
+  Mid: 'Orta',
+  Senior: 'Kıdemli',
+  Expert: 'Uzman',
+};
+const levelLabel = (v: string) => LEVEL_LABELS[v] ?? v;
 
 function initials(name: string) {
   return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'FH';
@@ -350,67 +376,114 @@ function JobsInner() {
 
   /* ---------- ilan kartı ---------- */
   const jobCard = (job: JobRow, idx: number) => {
+    const bg = CARD_THEMES[idx % CARD_THEMES.length];
+    const statusBadge = job.status === 'assigned' ? 'Atandı' : job.status === 'closed' ? 'Kapalı' : null;
+
     return (
       <article key={job.id}
         onClick={() => router.push(`/jobs/${job.id}`)}
-        className="group flex cursor-pointer flex-col rounded-[1.4rem] border border-[#e9e7ee] bg-white p-5 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[#d6d3e4] hover:shadow-[0_20px_40px_-18px_rgba(15,23,42,0.28)]">
+        className="group flex h-full cursor-pointer flex-col rounded-[26px] p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_44px_-24px_rgba(15,23,42,0.4)]"
+        style={{ backgroundColor: bg }}>
+        {/* ücret + şirket logosu */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[23px] font-extrabold leading-none tracking-tight text-[#191c20]">
-              {fmtMoney(Number(job.budget))}<span className="text-[13px] font-semibold text-[#6b7280]">/month</span>
+            <p className="text-[24px] font-semibold leading-none tracking-tight text-[#1c1c1e]">
+              {fmtMoney(Number(job.budget))}
+              <span className="ml-1.5 text-[12.5px] font-medium text-[#1c1c1e]/60">/month</span>
             </p>
-            <span className={`mt-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${STATUS_STYLE[job.status] ?? STATUS_STYLE.closed}`}>
-              <span className="h-1.5 w-1.5 rounded-full bg-current" />
-              {job.status === 'open' ? 'Açık' : job.status === 'assigned' ? 'Atandı' : 'Kapalı'}
-            </span>
+            {statusBadge && (
+              <span className={`mt-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${STATUS_STYLE[job.status] ?? STATUS_STYLE.closed}`}>
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                {statusBadge}
+              </span>
+            )}
           </div>
-          <ProfBadge title={job.title} skills={job.skills} />
+          <span title={job.client_name}
+            className={`grid h-[54px] w-[54px] shrink-0 place-items-center rounded-[17px] text-[19px] font-black tracking-tight shadow-sm ring-1 ring-black/5 ${logoStyle(job.client_name)}`}>
+            {initials(job.client_name)}
+          </span>
         </div>
 
+        {/* başlık + şirket */}
         <Link href={`/jobs/${job.id}`} className="mt-4 block">
-          <h3 className="line-clamp-2 text-[16.5px] font-bold leading-snug text-[#191c20] transition group-hover:text-[#5b5bd6]" title={job.title}>
+          <h3 className="line-clamp-2 min-h-[46px] text-[17.5px] font-bold leading-snug tracking-tight text-[#1c1c1e]" title={job.title}>
             {job.title}
           </h3>
         </Link>
-        {/* Uygun meslek */}
-        <p className="mt-1.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#f0eef7] px-2.5 py-1 text-[11.5px] font-bold text-[#5b5bd6]">
-          <Briefcase size={12} strokeWidth={2} /> {getProfession(job.title, job.skills).label}
-        </p>
-        <p className="mt-1.5 flex items-center gap-1.5 text-[13.5px] text-[#5a6170]">
-          <Building2 size={14} strokeWidth={1.9} /> {job.client_name}
+        <p className="mt-1 flex items-center gap-1.5 text-[13.5px] font-medium text-[#1c1c1e]/70">
+          <Building2 size={14} strokeWidth={1.8} /> {job.client_name}
         </p>
 
-        <div className="mt-4 space-y-1.5 text-[13px] text-[#3c4043]">
-          <p className="flex items-center gap-2"><MapPin size={14} strokeWidth={1.8} className="text-[#8a90a0]" /> {job.location}</p>
-          <p className="flex items-center gap-2"><Briefcase size={14} strokeWidth={1.8} className="text-[#8a90a0]" /> {job.work_style} · {job.schedule}</p>
-          <p className="flex items-center gap-2"><Clock size={14} strokeWidth={1.8} className="text-[#8a90a0]" /> {relDate(job.created_at)} <span className="text-[#9aa0aa]">· {job.experience_level}</span></p>
+        {/* konum / tarih / başvuru */}
+        <div className="mt-5 space-y-2 text-[13px] font-medium text-[#1c1c1e]/75">
+          <p className="flex items-center gap-2.5">
+            <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full ring-1 ring-[#1c1c1e]/25">
+              <MapPin size={11} strokeWidth={2} />
+            </span>
+            {job.location}
+          </p>
+          <p className="flex items-center gap-2.5">
+            <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full ring-1 ring-[#1c1c1e]/25">
+              <Clock size={11} strokeWidth={2} />
+            </span>
+            {relDate(job.created_at)} <span className="text-[#1c1c1e]/45">·</span> {job.proposal_count} başvuru
+          </p>
         </div>
 
+        {/* özellik etiketleri */}
         <div className="mt-4 flex flex-wrap gap-1.5">
-          {job.skills.slice(0, 4).map((s) => (
-            <button key={s} onClick={(e) => { e.stopPropagation(); toggle(skills, s, setSkills); }}
-              className={`rounded-md px-2 py-[3px] text-[11.5px] font-semibold transition ${skills.includes(s) ? 'bg-[#191c20] text-white' : 'bg-[#f0eef7] text-[#5b5bd6] hover:bg-[#e3e0f5]'}`}>
-              #{s}
-            </button>
-          ))}
-          {job.skills.length > 4 && (
-            <span className="rounded-md bg-[#f4f3f6] px-2 py-[3px] text-[11.5px] font-semibold text-[#8a90a0]">+{job.skills.length - 4}</span>
-          )}
+          <button onClick={(e) => { e.stopPropagation(); toggle(schedule, job.schedule, setSchedule); }}
+            className={`rounded-full px-3.5 py-[6px] text-[12.5px] font-medium ring-1 transition ${schedule.includes(job.schedule) ? 'bg-[#1c1c1e] text-white ring-[#1c1c1e]' : 'bg-white/60 text-[#26262b] ring-black/10 hover:bg-white'}`}>
+            {job.schedule}
+          </button>
+          <button onClick={(e) => { e.stopPropagation(); toggle(workStyle, job.work_style, setWorkStyle); }}
+            className={`rounded-full px-3.5 py-[6px] text-[12.5px] font-medium ring-1 transition ${workStyle.includes(job.work_style) ? 'bg-[#1c1c1e] text-white ring-[#1c1c1e]' : 'bg-white/60 text-[#26262b] ring-black/10 hover:bg-white'}`}>
+            {job.work_style}
+          </button>
+          <button onClick={(e) => { e.stopPropagation(); toggle(level, job.experience_level, setLevel); }}
+            className={`rounded-full px-3.5 py-[6px] text-[12.5px] font-medium ring-1 transition ${level.includes(job.experience_level) ? 'bg-[#1c1c1e] text-white ring-[#1c1c1e]' : 'bg-white/60 text-[#26262b] ring-black/10 hover:bg-white'}`}>
+            {levelLabel(job.experience_level)}
+          </button>
         </div>
 
-        <div className="mt-auto flex items-center gap-2 pt-5">
+        {/* aksiyonlar */}
+        <div className="mt-auto flex items-center gap-2 pt-6">
           <Link href={`/jobs/${job.id}`}
-            className="flex-1 rounded-xl bg-[#23262c] py-[13px] text-center text-[14px] font-semibold text-white transition-all duration-200 hover:bg-black active:scale-[0.98]">
+            onClick={(e) => e.stopPropagation()}
+            className="flex-1 rounded-[14px] bg-[#1c1c1e] py-[13px] text-center text-[14.5px] font-semibold text-white transition-all duration-200 hover:bg-black active:scale-[0.98]">
             Teklif ver
           </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#e2e4ea] px-3 py-[11px] text-[12.5px] font-semibold text-[#5a6170]">
-            <Users size={14} strokeWidth={1.9} /> {job.proposal_count}
-          </span>
-          <FavoriteButton jobId={job.id} className="h-[43px] w-[43px] shrink-0" />
+          <FavoriteButton jobId={job.id} variant="card" className="h-[46px] w-[46px] shrink-0" />
         </div>
       </article>
     );
   };
+
+  /* ---------- öne çıkan / promo kartı (referans tasarımdaki ikinci kutu) ---------- */
+  const promoCard = () => (
+    <Link key="promo" href="/dashboard"
+      className="group relative flex h-full min-h-[400px] flex-col overflow-hidden rounded-[26px] bg-[#150a2e] p-6 text-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_44px_-24px_rgba(15,23,42,0.5)]">
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div className="absolute -left-12 -top-16 h-60 w-60 rounded-full bg-[#7a3cff] opacity-60 blur-3xl" />
+        <div className="absolute -right-14 top-6 h-64 w-64 rounded-full bg-[#ff2f80] opacity-45 blur-3xl" />
+        <div className="absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-[#2f6bff] opacity-50 blur-3xl" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.2),transparent_50%)]" />
+      </div>
+      <div className="relative flex h-full flex-col">
+        <h3 className="text-[31px] font-extrabold leading-[1.05] tracking-tight">
+          Hayalindeki<br />işi bul
+        </h3>
+        <p className="mt-4 max-w-[235px] text-[14.5px] font-medium leading-snug text-white/85">
+          Profilini öne çıkar, doğru işverenlerle daha hızlı eşleş.
+        </p>
+        <span className="mt-auto block w-full rounded-[14px] bg-white py-[13px] text-center text-[14.5px] font-semibold text-[#1c1c1e] transition group-hover:bg-white/90">
+          Profilini güçlendir
+        </span>
+      </div>
+    </Link>
+  );
+
+  const showPromo = activeCount === 0 && page === 1 && data.length > 0;
 
   const jobRow = (job: JobRow) => {
     return (
@@ -438,8 +511,9 @@ function JobsInner() {
   };
 
   return (
-    // layout'in max-width'ini aşarak sayfayı tam genişlikte kapla
-    <div className="relative left-1/2 w-[100vw] -translate-x-1/2 -mt-6 bg-[#f4f3f6] sm:-mt-8">
+    <div className="relative -mt-6 bg-[#f4f3f6] sm:-mt-8">
+      {/* tam genişlik arka plan; içerik ana kolonun içinde kalır (yatay taşma yok) */}
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-[100vw] -translate-x-1/2 bg-[#f4f3f6]" />
       <style>{`
         .tal-range { -webkit-appearance: none; appearance: none; background: transparent; pointer-events: none; height: 14px; }
         .tal-range::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; height: 14px; width: 14px; border-radius: 9999px; background: #191c20; cursor: pointer; border: none; }
@@ -448,7 +522,7 @@ function JobsInner() {
         .tal-range::-moz-range-track { background: transparent; }
       `}</style>
 
-      <div className="mx-auto max-w-[1500px] px-3 py-6 sm:px-6 sm:py-8">
+      <div className="relative mx-auto max-w-[1500px] px-3 py-6 sm:px-6 sm:py-8">
         {/* sayfa başlığı */}
         <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -579,7 +653,12 @@ function JobsInner() {
               </div>
             ) : view === 'grid' ? (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {data.map((job, idx) => jobCard(job, idx))}
+                {data.map((job, idx) => (
+                  <Fragment key={job.id}>
+                    {jobCard(job, idx)}
+                    {idx === 0 && showPromo && promoCard()}
+                  </Fragment>
+                ))}
               </div>
             ) : (
               <div className="flex flex-col gap-2.5">
